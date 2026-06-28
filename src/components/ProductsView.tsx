@@ -177,7 +177,8 @@ export default function ProductsView({ loggedClient, onOpenWallet, onViewChange,
   const handleFinalRechargePayment = (method: string) => {
     if (!selectedCardForRecharge || !rechargeAmountUSD) return;
     const usd = parseFloat(rechargeAmountUSD);
-    const gourdes = usd * (settings?.exchangeRate || 146);
+    const cardRate = selectedCardForRecharge?.customRate ?? settings?.exchangeRate ?? 146;
+    const gourdes = usd * cardRate;
     const message = `Bonjour Phénix,\n\nJe souhaite recharger ma carte :\n👤 Client : *${customerName || 'Non spécifié'}*\n💳 Carte : *${selectedCardForRecharge.name}*\n💵 Montant USD : *${usd}$*\n🇭🇹 Équivalent en Gourdes : *${gourdes.toLocaleString()} HTG*\n\n💳 Moyen de paiement : *${method}*\n\nMerci de valider ma recharge.`;
     openWhatsApp(message);
     setIsPaymentMethodDialogOpen(false);
@@ -742,13 +743,13 @@ export default function ProductsView({ loggedClient, onOpenWallet, onViewChange,
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-emerald-700 font-semibold">Taux de change</span>
-                  <span className="text-sm font-black text-emerald-600">1$ = {settings?.exchangeRate || 146} HTG</span>
+                  <span className="text-sm font-black text-emerald-600">1$ = {selectedCardForRecharge?.customRate ?? settings?.exchangeRate ?? 146} HTG</span>
                 </div>
                 <div className="h-px bg-emerald-200" />
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-black text-emerald-900">Équivalent Gourdes</span>
                   <span className="text-2xl font-black text-emerald-700">
-                    {rechargeAmountUSD ? (parseFloat(rechargeAmountUSD) * (settings?.exchangeRate || 146)).toLocaleString() : '0'} HTG
+                    {rechargeAmountUSD ? (parseFloat(rechargeAmountUSD) * (selectedCardForRecharge?.customRate ?? settings?.exchangeRate ?? 146)).toLocaleString() : '0'} HTG
                   </span>
                 </div>
               </div>
@@ -794,7 +795,7 @@ export default function ProductsView({ loggedClient, onOpenWallet, onViewChange,
               </div>
               <div className="flex justify-between items-center text-emerald-100/60">
                 <span className="text-[10px] font-black uppercase tracking-tighter">Estimation</span>
-                <span className="text-sm font-black">≈ {(parseFloat(rechargeAmountUSD || '0') * (settings?.exchangeRate || 146)).toLocaleString()} HTG</span>
+                <span className="text-sm font-black">≈ {(parseFloat(rechargeAmountUSD || '0') * (selectedCardForRecharge?.customRate ?? settings?.exchangeRate ?? 146)).toLocaleString()} HTG</span>
               </div>
             </div>
           </div>

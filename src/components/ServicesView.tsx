@@ -174,7 +174,8 @@ export default function ServicesView({ loggedClient, onOpenWallet, onRequestAuth
     if (!effectiveClient || !selected || !rechargeAmount) return;
     const usd = parseFloat(rechargeAmount);
     const { feeUsd, totalUsd } = computeRechargeFee(selected, usd);
-    const totalHTG = Math.round(totalUsd * exchangeRate);
+    const effectiveRate = selected.customRate ?? exchangeRate;
+    const totalHTG = Math.round(totalUsd * effectiveRate);
     if ((effectiveClient.balance ?? 0) < totalUsd) {
       toast.error(`Solde insuffisant — vous avez $${(effectiveClient.balance ?? 0).toFixed(2)} USD`);
       return;
@@ -640,7 +641,8 @@ export default function ServicesView({ loggedClient, onOpenWallet, onRequestAuth
                     {rechargeAmount && (() => {
                       const usd = parseFloat(rechargeAmount || '0');
                       const { feeUsd, totalUsd, label } = computeRechargeFee(selected, usd);
-                      const totalHtg = Math.round(totalUsd * exchangeRate);
+                      const effectiveRate = selected.customRate ?? exchangeRate;
+                      const totalHtg = Math.round(totalUsd * effectiveRate);
                       return (
                         <div className="space-y-1.5">
                           {feeUsd > 0 && (
@@ -672,7 +674,8 @@ export default function ServicesView({ loggedClient, onOpenWallet, onRequestAuth
               {step === 'recharge_pay' && (() => {
                 const usd = parseFloat(rechargeAmount || '0');
                 const { feeUsd, totalUsd, label } = computeRechargeFee(selected, usd);
-                const totalHTG = Math.round(totalUsd * exchangeRate);
+                const effectiveRate = selected.customRate ?? exchangeRate;
+                const totalHTG = Math.round(totalUsd * effectiveRate);
                 const walletUSD = effectiveClient?.balance ?? 0;
                 const canPay = walletUSD >= totalUsd && totalUsd > 0;
                 return (
