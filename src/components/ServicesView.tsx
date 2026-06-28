@@ -179,10 +179,11 @@ export default function ServicesView({ loggedClient, onOpenWallet, onRequestAuth
       toast.error(`Solde insuffisant — vous avez $${(effectiveClient.balance ?? 0).toFixed(2)} USD`);
       return;
     }
-    const hasCustomFields = selected.rechargeFields?.length > 0;
+    const activeFields = (selected.rechargeFields?.length ? selected.rechargeFields : selected.createFields) as { id: string; label: string }[] || [];
+    const hasCustomFields = activeFields.length > 0;
     const cardDetails: Record<string, string> = {};
     if (hasCustomFields) {
-      (selected.rechargeFields as { id: string; label: string }[]).forEach(f => {
+      activeFields.forEach(f => {
         cardDetails[f.label] = dynamicFieldValues[f.id] || 'Non spécifié';
       });
     } else {
@@ -199,7 +200,7 @@ export default function ServicesView({ loggedClient, onOpenWallet, onRequestAuth
       );
       const now = new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
       const dynamicLines = hasCustomFields
-        ? (selected.rechargeFields as { id: string; label: string }[]).map(f => `${f.label}: *${dynamicFieldValues[f.id] || 'Non spécifié'}*`).join('\n')
+        ? activeFields.map(f => `${f.label}: *${dynamicFieldValues[f.id] || 'Non spécifié'}*`).join('\n')
         : `👤 Titulaire: *${holderName || 'Non spécifié'}*\n🔢 Numéro/Info: *${cardNumber || 'Non spécifié'}*`;
       openWhatsApp(`💳 *RECHARGE CARTE — Phénix Services*\n\n🎴 Carte: *${selected.name}*\n${dynamicLines}\n💵 Montant: *$${usd}*${feeUsd > 0 ? `\n💸 Frais: *$${feeUsd.toFixed(2)}*\n💵 Total: *$${totalUsd.toFixed(2)}*` : ''}\n🇭🇹 Équivalent: *${totalHTG.toLocaleString()} HTG*\n\n💳 Méthode: *Solde Wallet*\n👤 Client: *${effectiveClient.name}*\n🔑 Wallet: *#${effectiveClient.walletId || '—'}*\n📅 Date: *${now}*\n\n✅ Paiement traité. Veuillez activer.`);
       sendOrderNotification({
@@ -582,8 +583,8 @@ export default function ServicesView({ loggedClient, onOpenWallet, onRequestAuth
 
                   <div className="space-y-3">
                     {/* Dynamic fields from admin config, or default fields */}
-                    {selected.rechargeFields?.length > 0 ? (
-                      selected.rechargeFields.map((f: { id: string; label: string; placeholder: string; required?: boolean }) => (
+                    {((selected.rechargeFields?.length ? selected.rechargeFields : selected.createFields) || []).length > 0 ? (
+                      ((selected.rechargeFields?.length ? selected.rechargeFields : selected.createFields) as { id: string; label: string; placeholder: string; required?: boolean }[]).map((f) => (
                         <div key={f.id}>
                           <Label className="text-xs font-black text-gray-600">
                             {f.label}{f.required && <span className="text-red-500 ml-0.5">*</span>}

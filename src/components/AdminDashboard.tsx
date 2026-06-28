@@ -1349,7 +1349,8 @@ function CardsSection() {
   function openEdit(c: CardTopup) {
     setEditingCard(c);
     setForm({ ...c });
-    const cf: RechargeField[] = ((c as any).createFields || []).map((f: any) => ({
+    const rawFields = (c.rechargeFields?.length ? c.rechargeFields : (c as any).createFields) || [];
+    const cf: RechargeField[] = rawFields.map((f: any) => ({
       id: f.id || uid(),
       label: f.label || '',
       placeholder: f.placeholder || '',
@@ -1385,7 +1386,7 @@ function CardsSection() {
         : feeMode === 'tiers'
           ? { rechargeFeesTiers: feeTiers, rechargeFeePercent: 0 }
           : { rechargeFeePercent: 0, rechargeFeesTiers: [] };
-      await saveCardTopup({ ...form, createFields, ...feeData } as any, editingCard?.id);
+      await saveCardTopup({ ...form, createFields, rechargeFields: createFields, ...feeData } as any, editingCard?.id);
       setDialogOpen(false);
     }
     catch (e: any) { setError(e.message || 'Erreur.'); }
