@@ -1258,6 +1258,30 @@ export const submitDepositRequest = async (affiliate: Affiliate, amount: number,
   }
 };
 
+// ── Commissions hook ──────────────────────────────────────────────────────────
+import { Commission } from '../types';
+
+export const useCommissions = (affiliateId: string | null) => {
+  const [commissions, setCommissions] = useState<Commission[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!affiliateId) { setLoading(false); return; }
+    const q = query(
+      collection(db, 'commissions'),
+      where('affiliateId', '==', affiliateId),
+      orderBy('createdAt', 'desc')
+    );
+    const unsub = onSnapshot(q, (snap) => {
+      setCommissions(snap.docs.map(d => ({ id: d.id, ...d.data() })) as Commission[]);
+      setLoading(false);
+    }, () => setLoading(false));
+    return () => unsub();
+  }, [affiliateId]);
+
+  return { commissions, loading };
+};
+
 /**
  * Unified way to get all wallet transactions.
  */

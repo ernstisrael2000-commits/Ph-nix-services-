@@ -10,7 +10,7 @@ import { useFCM } from './hooks/useFCM';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Bell, X, WifiOff } from 'lucide-react';
 import { Button } from './components/ui/button';
-import { AdminAccount, Client } from './types';
+import { AdminAccount, Client, Affiliate } from './types';
 import { motion, AnimatePresence } from 'motion/react';
 import { doc, onSnapshot } from 'firebase/firestore';
 import { db } from './lib/firebase';
@@ -29,7 +29,9 @@ const SafacilPaySuccessView = lazy(() => import('./components/SafacilPaySuccessV
 const UserAuthModal      = lazy(() => import('./components/UserAuthModal'));
 const FormationsView     = lazy(() => import('./components/FormationsView'));
 const FormationsNavbar   = lazy(() => import('./components/FormationsNavbar'));
-const ReseauxView        = lazy(() => import('./components/ReseauxView'));
+const ReseauxView              = lazy(() => import('./components/ReseauxView'));
+const AffiliateDashboardPro   = lazy(() => import('./components/AffiliateDashboardPro'));
+const AffiliateLogin           = lazy(() => import('./components/AffiliateLogin'));
 
 function PageSpinner() {
   return (
@@ -75,6 +77,34 @@ export default function App() {
     setLoggedAdmin(null);
     localStorage.removeItem('rena_admin');
     setView('tracking');
+  };
+
+  // ── Affiliate state ──────────────────────────────────────────────────────────
+  const [loggedAffiliate, setLoggedAffiliate] = useState<Affiliate | null>(() => {
+    try { const s = localStorage.getItem('rena_affiliate'); return s ? JSON.parse(s) : null; } catch { return null; }
+  });
+  const [showAffiliateDashboard, setShowAffiliateDashboard] = useState(false);
+  const [showAffiliateLogin, setShowAffiliateLogin] = useState(false);
+
+  const handleAffiliateLogin = (affiliate: Affiliate) => {
+    setLoggedAffiliate(affiliate);
+    localStorage.setItem('rena_affiliate', JSON.stringify(affiliate));
+    setShowAffiliateLogin(false);
+    setShowAffiliateDashboard(true);
+  };
+
+  const handleAffiliateLogout = () => {
+    setLoggedAffiliate(null);
+    localStorage.removeItem('rena_affiliate');
+    setShowAffiliateDashboard(false);
+  };
+
+  const handleAffiliateAccess = () => {
+    if (loggedAffiliate) {
+      setShowAffiliateDashboard(true);
+    } else {
+      setShowAffiliateLogin(true);
+    }
   };
 
   // Offline detection via browser network events (no Firestore round-trip)
@@ -385,9 +415,50 @@ export default function App() {
             onOpenChange={setShowAuthModal}
             onClientLogin={(client) => { handleClientLogin(client); setShowAuthModal(false); }}
             onAdminLogin={(admin) => { handleAdminLogin(admin); handleViewChange('admin'); setShowAuthModal(false); }}
-            onAffiliateAccess={() => {}}
+            onAffiliateAccess={handleAffiliateAccess}
             onAdminPasswordLogin={() => { handleViewChange('admin'); setShowAuthModal(false); }}
           />
+
+          {/* Affiliate Login Overlay */}
+          <AnimatePresence>
+            {showAffiliateLogin && (
+              <motion.div
+                className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setShowAffiliateLogin(false)}
+              >
+                <motion.div
+                  className="w-full max-w-sm"
+                  initial={{ scale: 0.95, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.95, opacity: 0 }}
+                  onClick={e => e.stopPropagation()}
+                >
+                  <AffiliateLogin onLogin={handleAffiliateLogin} />
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Affiliate Dashboard Overlay */}
+          <AnimatePresence>
+            {showAffiliateDashboard && loggedAffiliate && (
+              <motion.div
+                className="fixed inset-0 z-40 bg-white overflow-y-auto"
+                initial={{ x: '100%' }}
+                animate={{ x: 0 }}
+                exit={{ x: '100%' }}
+                transition={{ type: 'spring', damping: 28, stiffness: 300 }}
+              >
+                <AffiliateDashboardPro
+                  affiliateId={loggedAffiliate.id!}
+                  onLogout={handleAffiliateLogout}
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
         </Suspense>
 
         <PWAInstallPrompt />

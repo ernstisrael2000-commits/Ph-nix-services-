@@ -345,6 +345,24 @@ export interface AffiliateRequest {
   updatedAt: any;
 }
 
+export type CommissionStatus = 'pending' | 'validated' | 'cancelled';
+
+export interface Commission {
+  id?: string;
+  affiliateId: string;
+  affiliateName?: string;
+  orderId?: string;
+  serviceName: string;
+  clientRef?: string;
+  saleAmountUSD: number;
+  commissionAmountUSD: number;
+  commissionHTG?: number;
+  status: CommissionStatus;
+  type?: 'direct' | 'indirect';
+  createdAt: any;
+  updatedAt?: any;
+}
+
 export interface ClientNotification {
   id?: string;
   clientId: string;
