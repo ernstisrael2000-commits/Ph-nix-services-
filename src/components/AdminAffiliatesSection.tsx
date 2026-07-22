@@ -63,66 +63,148 @@ function AffiliateEditModal({
   onSaved,
 }: { affiliate: Affiliate | null; onClose: () => void; onSaved: () => void }) {
   const isNew = !affiliate?.id;
-  const [form, setForm] = useState<Partial<Affiliate>>(affiliate ? { ...affiliate } : {
-    name: '', username: '', password: '', email: '', code: '',
-    level: 'Bronze', balance: 0, totalEarnings: 0, totalWithdrawn: 0,
-    referredClients: 0, monthlySales: 0, points: 0,
-    directRevenue: 0, indirectRevenue: 0,
-  });
+
+  // Creation: only the essentials
+  const [name, setName] = useState(affiliate?.name ?? '');
+  const [email, setEmail] = useState(affiliate?.email ?? '');
+  const [phone, setPhone] = useState(affiliate?.info?.phone ?? '');
+  const [password, setPassword] = useState('');
+  const [level, setLevel] = useState<AffiliateLevel>(affiliate?.level ?? 'Bronze');
+  const [commissionBalance, setCommissionBalance] = useState(affiliate?.commissionBalance ?? 0);
+  const [parentAffiliateId, setParentAffiliateId] = useState(affiliate?.parentAffiliateId ?? '');
   const [saving, setSaving] = useState(false);
   const [showPass, setShowPass] = useState(false);
 
-  const set = (k: keyof Affiliate, v: any) => setForm(f => ({ ...f, [k]: v }));
-
   const handleSave = async () => {
-    if (!form.name || !form.username) { toast.error('Nom et identifiant obligatoires'); return; }
+    if (!name.trim()) { toast.error('Le nom complet est obligatoire'); return; }
+    if (isNew && !email.trim()) { toast.error("L'email est obligatoire"); return; }
+
     setSaving(true);
     try {
-      await saveAffiliate(form, affiliate?.id);
-      toast.success(isNew ? 'Affilié créé !' : 'Affilié mis à jour !');
+      if (isNew) {
+        // Auto-generate everything the system needs
+        const base = name.toLowerCase().replace(/\s+/g, '');
+        const username = base + Math.floor(1000 + Math.random() * 9000);
+        const code = 'AFF' + Math.floor(100000 + Math.random() * 900000);
+        const walletId = Math.floor(10000000 + Math.random() * 90000000).toString();
+        const pwd = password.trim() || Math.random().toString(36).slice(-8);
+
+        await saveAffiliate({
+          name: name.trim(),
+          email: email.trim(),
+          username,
+          password: pwd,
+          code,
+          walletId,
+          level: 'Bronze',
+          balance: 0,
+          commissionBalance: 0,
+          totalEarnings: 0,
+          totalWithdrawn: 0,
+          referredClients: 0,
+          monthlyReferredClients: 0,
+          monthlySales: 0,
+          points: 0,
+          directRevenue: 0,
+          indirectRevenue: 0,
+          ...(phone.trim() && { info: { phone: phone.trim(), email: email.trim() } }),
+          ...(parentAffiliateId.trim() && { parentAffiliateId: parentAffiliateId.trim() }),
+        });
+      } else {
+        // Edit: only update what the admin explicitly touched
+        const updates: Partial<Affiliate> = {
+          name: name.trim(),
+          email: email.trim(),
+          level,
+          commissionBalance,
+          info: { ...(affiliate?.info ?? {}), phone: phone.trim(), email: email.trim() },
+          ...(parentAffiliateId.trim() ? { parentAffiliateId: parentAffiliateId.trim() } : {}),
+          ...(password.trim() ? { password: password.trim() } : {}),
+        };
+        await saveAffiliate(updates, affiliate!.id);
+      }
+
+      toast.success(isNew ? 'Affilié créé avec succès !' : 'Affilié mis à jour !');
       onSaved();
       onClose();
     } catch { toast.error('Erreur lors de la sauvegarde.'); }
     finally { setSaving(false); }
   };
 
-  const field = (label: string, key: keyof Affiliate, type = 'text', placeholder = '') => (
-    <div>
-      <label className="block text-xs font-semibold text-gray-500 mb-1">{label}</label>
-      <input
-        type={type}
-        value={(form[key] as any) ?? ''}
-        onChange={e => set(key, type === 'number' ? parseFloat(e.target.value) || 0 : e.target.value)}
-        placeholder={placeholder}
-        className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
-      />
-    </div>
-  );
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={onClose}>
       <motion.div
-        className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto"
+        className="bg-white rounded-2xl shadow-2xl w-full max-w-md"
         initial={{ scale: 0.95, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.95, opacity: 0 }}
         onClick={e => e.stopPropagation()}
       >
+        {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-          <h3 className="text-lg font-bold text-gray-900">{isNew ? 'Créer un affilié' : 'Modifier l\'affilié'}</h3>
-          <button onClick={onClose} className="p-1.5 rounded-full hover:bg-gray-100 text-gray-400"><X className="h-5 w-5" /></button>
-        </div>
-        <div className="p-6 grid grid-cols-2 gap-4">
-          {field('Nom complet *', 'name', 'text', 'Jean Dupont')}
-          {field('Identifiant *', 'username', 'text', 'jeandupont')}
           <div>
-            <label className="block text-xs font-semibold text-gray-500 mb-1">Mot de passe</label>
+            <h3 className="text-lg font-bold text-gray-900">
+              {isNew ? 'Ajouter un affilié' : "Modifier l'affilié"}
+            </h3>
+            {isNew && (
+              <p className="text-xs text-gray-400 mt-0.5">Le code, l'identifiant et le portefeuille sont générés automatiquement.</p>
+            )}
+          </div>
+          <button onClick={onClose} className="p-1.5 rounded-full hover:bg-gray-100 text-gray-400">
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        {/* Form */}
+        <div className="p-6 space-y-4">
+          {/* Name */}
+          <div>
+            <label className="block text-xs font-semibold text-gray-500 mb-1">Nom complet <span className="text-red-400">*</span></label>
+            <input
+              value={name}
+              onChange={e => setName(e.target.value)}
+              placeholder="Jean Dupont"
+              className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
+            />
+          </div>
+
+          {/* Email */}
+          <div>
+            <label className="block text-xs font-semibold text-gray-500 mb-1">
+              Email {isNew && <span className="text-red-400">*</span>}
+            </label>
+            <input
+              type="email"
+              value={email}
+              onChange={e => setEmail(e.target.value)}
+              placeholder="jean@example.com"
+              className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
+            />
+          </div>
+
+          {/* Phone */}
+          <div>
+            <label className="block text-xs font-semibold text-gray-500 mb-1">Numéro de téléphone</label>
+            <input
+              type="tel"
+              value={phone}
+              onChange={e => setPhone(e.target.value)}
+              placeholder="+509 XXXX XXXX"
+              className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
+            />
+          </div>
+
+          {/* Password */}
+          <div>
+            <label className="block text-xs font-semibold text-gray-500 mb-1">
+              {isNew ? 'Mot de passe' : 'Nouveau mot de passe (laisser vide pour ne pas changer)'}
+            </label>
             <div className="relative">
               <input
                 type={showPass ? 'text' : 'password'}
-                value={(form.password as any) ?? ''}
-                onChange={e => set('password', e.target.value)}
-                placeholder="••••••••"
+                value={password}
+                onChange={e => setPassword(e.target.value)}
+                placeholder={isNew ? 'Laissez vide pour générer automatiquement' : '••••••••'}
                 className="w-full px-3 py-2.5 pr-10 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
               />
               <button type="button" onClick={() => setShowPass(s => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
@@ -130,47 +212,57 @@ function AffiliateEditModal({
               </button>
             </div>
           </div>
-          {field('Email', 'email', 'email', 'jean@example.com')}
-          <div>
-            <label className="block text-xs font-semibold text-gray-500 mb-1">Code affilié</label>
-            <input
-              value={(form.code as any) ?? ''}
-              onChange={e => set('code', e.target.value)}
-              placeholder="AFFxxxxxx"
-              className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-gray-500 mb-1">Niveau</label>
-            <select
-              value={(form.level as any) ?? 'Bronze'}
-              onChange={e => set('level', e.target.value as AffiliateLevel)}
-              className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
-            >
-              {['Bronze','Silver','Gold','Elite','VIP'].map(l => <option key={l}>{l}</option>)}
-            </select>
-          </div>
-          {field('Solde ($)', 'balance', 'number', '0')}
-          {field('Total gagné ($)', 'totalEarnings', 'number', '0')}
-          {field('Total retiré ($)', 'totalWithdrawn', 'number', '0')}
-          {field('Solde commissions ($)', 'commissionBalance', 'number', '0')}
-          {field('Filleuls', 'referredClients', 'number', '0')}
-          {field('Points', 'points', 'number', '0')}
-          <div className="col-span-2">
-            <label className="block text-xs font-semibold text-gray-500 mb-1">ID Affilié parent (optionnel)</label>
-            <input
-              value={(form.parentAffiliateId as any) ?? ''}
-              onChange={e => set('parentAffiliateId', e.target.value)}
-              placeholder="ID Firestore de l'affilié parrain"
-              className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
-            />
-          </div>
+
+          {/* Edit-only fields */}
+          {!isNew && (
+            <>
+              <div className="grid grid-cols-2 gap-4 pt-1">
+                <div>
+                  <label className="block text-xs font-semibold text-gray-500 mb-1">Niveau</label>
+                  <select
+                    value={level}
+                    onChange={e => setLevel(e.target.value as AffiliateLevel)}
+                    className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                  >
+                    {['Bronze', 'Silver', 'Gold', 'Elite', 'VIP'].map(l => <option key={l}>{l}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-gray-500 mb-1">Solde commissions ($)</label>
+                  <input
+                    type="number"
+                    value={commissionBalance}
+                    onChange={e => setCommissionBalance(parseFloat(e.target.value) || 0)}
+                    placeholder="0"
+                    className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-gray-500 mb-1">Code de l'affilié parrain (optionnel)</label>
+                <input
+                  value={parentAffiliateId}
+                  onChange={e => setParentAffiliateId(e.target.value)}
+                  placeholder="ID du parrain dans Firestore"
+                  className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                />
+              </div>
+            </>
+          )}
         </div>
+
+        {/* Footer */}
         <div className="px-6 pb-6 flex gap-3">
-          <button onClick={onClose} className="flex-1 py-2.5 border border-gray-200 rounded-xl text-gray-600 text-sm font-semibold hover:bg-gray-50 transition-colors">Annuler</button>
-          <button onClick={handleSave} disabled={saving} className="flex-1 py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-bold hover:bg-indigo-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-2">
+          <button onClick={onClose} className="flex-1 py-2.5 border border-gray-200 rounded-xl text-gray-600 text-sm font-semibold hover:bg-gray-50 transition-colors">
+            Annuler
+          </button>
+          <button
+            onClick={handleSave}
+            disabled={saving}
+            className="flex-1 py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-bold hover:bg-indigo-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+          >
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-            {saving ? 'Sauvegarde…' : 'Sauvegarder'}
+            {saving ? 'Sauvegarde…' : isNew ? 'Créer l\'affilié' : 'Sauvegarder'}
           </button>
         </div>
       </motion.div>
