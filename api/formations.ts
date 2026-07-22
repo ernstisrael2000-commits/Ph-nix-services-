@@ -1,7 +1,8 @@
 import { createSign } from 'crypto';
 
-const PROJECT = 'gen-lang-client-0739219145';
-const DB_ID = 'ai-studio-283d6370-7e1a-484a-aed2-4d5b3071d1e2';
+// Project ID and DB ID are read from env vars at runtime.
+// PROJECT is extracted from the service account JSON (project_id field).
+// DB_ID falls back to "(default)" if FIREBASE_DATABASE_ID is not set.
 
 function parseValue(val: any): any {
   if (!val) return null;
@@ -76,6 +77,14 @@ export default async function handler(req: any, res: any) {
     const sa = JSON.parse(raw);
     if (sa.private_key) {
       sa.private_key = sa.private_key.replace(/\\n/g, '\n');
+    }
+
+    // Extract project_id from the service account; use FIREBASE_DATABASE_ID env var for the DB.
+    const PROJECT = sa.project_id;
+    const DB_ID = process.env.FIREBASE_DATABASE_ID || '(default)';
+
+    if (!PROJECT) {
+      return res.status(503).json({ error: 'project_id manquant dans FIREBASE_SERVICE_ACCOUNT' });
     }
 
     const token = await getAccessToken(sa);

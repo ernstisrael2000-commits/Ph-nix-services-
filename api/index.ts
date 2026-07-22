@@ -7,6 +7,19 @@ import apiRouter from '../src/api/router.ts';
 
 const app = express();
 
+// ── Raw body capture for MonCash/SafacilPay webhook HMAC verification ────────
+// Must run BEFORE express.json() so req.rawBody is available in the router.
+app.use('/api/webhooks/', (req: any, _res, next) => {
+  let raw = '';
+  req.setEncoding('utf8');
+  req.on('data', (chunk: string) => { raw += chunk; });
+  req.on('end', () => {
+    req.rawBody = raw;
+    try { req.body = JSON.parse(raw); } catch { req.body = {}; }
+    next();
+  });
+});
+
 app.use(express.json());
 
 // ── CORS ──────────────────────────────────────────────────────────────────────

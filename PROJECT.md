@@ -91,10 +91,16 @@ Navigateur
 | `SAFACILPAY_CLIENT_ID` | Paiement SafacilPay | Non | Production |
 | `SAFACILPAY_CLIENT_SECRET` | Paiement SafacilPay | Non | Production |
 | `GROQ_API_KEY` | Chat IA Groq | Non | Production |
+| `ADMIN_EMAIL` | Email destinataire des notifications admin (défaut : `SMTP_USER`) | Non | Production |
+| `FIREBASE_STORAGE_BUCKET` | Bucket Firebase Storage pour preuves de paiement | Non | Production |
 
 > ⚠️ `FIREBASE_SERVICE_ACCOUNT` doit contenir le JSON brut du compte de service.
 > Sur Vercel, encapsuler la valeur entre guillemets simples si elle contient des sauts de ligne.
 > Le serveur gère aussi le format base64 en fallback.
+
+> ⚠️ **Variables build-time** : `RECAPTCHA_SITE_KEY` et `FIREBASE_VAPID_KEY` sont injectées dans
+> le bundle JavaScript **au moment du build** par Vite. Elles doivent être ajoutées dans
+> Vercel → Project Settings → Environment Variables **avant** le premier déploiement.
 
 ---
 

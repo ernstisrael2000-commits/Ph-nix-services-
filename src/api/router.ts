@@ -817,7 +817,7 @@ router.post('/api/client/deposit', requireDb, async (req, res) => {
 });
 
 // ── Upload preuve de paiement via Admin SDK (contourne les règles Storage côté client) ──
-const STORAGE_BUCKET = 'neopay-446f3.firebasestorage.app';
+const STORAGE_BUCKET = process.env.FIREBASE_STORAGE_BUCKET || 'neopay-446f3.firebasestorage.app';
 
 router.post('/api/client/upload-proof', requireDb, async (req, res) => {
   try {
