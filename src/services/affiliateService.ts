@@ -23,35 +23,30 @@ import { handleFirestoreError } from '../lib/firebase-errors';
 import { Affiliate, WithdrawalRequest, AffiliateRequest, AffiliateNotification, Client } from '../types';
 
 export const loginAffiliate = async (username: string, password: string): Promise<Affiliate | null> => {
-  const q = query(
-    collection(db, 'affiliates'), 
-    where('username', '==', username), 
-    where('password', '==', password)
-  );
-  const snapshot = await getDocs(q);
-  if (snapshot.empty) return null;
-  const docData = snapshot.docs[0];
-  return { id: docData.id, ...docData.data() } as Affiliate;
+  const res = await fetch('/api/affiliate/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, password }),
+  });
+  if (res.status === 401) return null;
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.error || `Erreur serveur (${res.status})`);
+  }
+  const data = await res.json();
+  return data.affiliate as Affiliate;
 };
 
-export const getAffiliateByEmail = async (email: string): Promise<Affiliate | null> => {
-  const q = query(
-    collection(db, 'affiliates'), 
-    where('email', '==', email)
-  );
-  const snapshot = await getDocs(q);
-  if (snapshot.empty) {
-    // Try checking info object if email was stored there
-    const qInfo = query(
-      collection(db, 'affiliates'),
-      where('info.email', '==', email)
-    );
-    const snapInfo = await getDocs(qInfo);
-    if (snapInfo.empty) return null;
-    return { id: snapInfo.docs[0].id, ...snapInfo.docs[0].data() } as Affiliate;
-  }
-  const docData = snapshot.docs[0];
-  return { id: docData.id, ...docData.data() } as Affiliate;
+export const getAffiliateByEmail = async (email: string, uid?: string): Promise<Affiliate | null> => {
+  const res = await fetch('/api/affiliate/login-google', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, uid }),
+  });
+  if (!res.ok) return null;
+  const data = await res.json();
+  if (data.noAccount) return null;
+  return data.affiliate as Affiliate;
 };
 
 export const useAffiliateData = (affiliateId: string | null) => {
@@ -350,15 +345,14 @@ export const deleteAffiliate = async (id: string) => {
 
 // Affiliate Request Services
 export const submitAffiliateRequest = async (requestData: Partial<AffiliateRequest>) => {
-  try {
-    await addDoc(collection(db, 'affiliate_requests'), {
-      ...requestData,
-      status: 'pending',
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp()
-    });
-  } catch (error) {
-    handleFirestoreError(error, 'create', 'affiliate_requests', auth);
+  const res = await fetch('/api/affiliate/register', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(requestData),
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.error || `Erreur serveur (${res.status})`);
   }
 };
 

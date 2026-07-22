@@ -4272,6 +4272,126 @@ router.post('/api/formations/progress/position', async (req, res) => {
   }
 });
 
+// ══════════════════════════════════════════════════════════════════════════════
+// AFFILIATE AUTH — Login et inscription via Admin SDK (bypass Firestore rules)
+// ══════════════════════════════════════════════════════════════════════════════
+
+// ── Affiliate Login (username + password) ─────────────────────────────────────
+router.post('/api/affiliate/login', requireDb, async (req, res) => {
+  try {
+    const { username, password } = req.body;
+    if (!username || !password)
+      return res.status(400).json({ error: 'Nom d\'utilisateur et mot de passe requis.' });
+
+    const snap = await adminDb
+      .collection('affiliates')
+      .where('username', '==', username.trim())
+      .limit(10)
+      .get();
+
+    if (snap.empty)
+      return res.status(401).json({ error: 'Identifiants incorrects.' });
+
+    const matched = snap.docs.find(d => d.data().password === password.trim());
+    if (!matched)
+      return res.status(401).json({ error: 'Identifiants incorrects.' });
+
+    const data = matched.data();
+    // Never expose the password field to the client
+    const { password: _pw, ...safeData } = data;
+    res.json({ success: true, affiliate: { id: matched.id, ...safeData } });
+  } catch (e: any) {
+    console.error('[affiliate/login]', e);
+    res.status(500).json({ error: 'Erreur lors de la connexion.' });
+  }
+});
+
+// ── Affiliate Login via Google (email or uid lookup) ─────────────────────────
+router.post('/api/affiliate/login-google', requireDb, async (req, res) => {
+  try {
+    const { email, uid, name } = req.body;
+    if (!email && !uid)
+      return res.status(400).json({ error: 'Email ou UID requis.' });
+
+    let docSnap: FirebaseFirestore.QueryDocumentSnapshot | null = null;
+
+    // 1. Try by uid first (most precise)
+    if (uid) {
+      const snapUid = await adminDb.collection('affiliates').where('uid', '==', uid).limit(1).get();
+      if (!snapUid.empty) docSnap = snapUid.docs[0];
+    }
+
+    // 2. Fallback: lookup by email
+    if (!docSnap && email) {
+      const snapEmail = await adminDb.collection('affiliates').where('email', '==', email.toLowerCase()).limit(1).get();
+      if (!snapEmail.empty) docSnap = snapEmail.docs[0];
+    }
+
+    // 3. Fallback: email stored inside info.email
+    if (!docSnap && email) {
+      const snapInfo = await adminDb.collection('affiliates').where('info.email', '==', email.toLowerCase()).limit(1).get();
+      if (!snapInfo.empty) docSnap = snapInfo.docs[0];
+    }
+
+    if (!docSnap) {
+      return res.json({ noAccount: true });
+    }
+
+    // Update uid and email server-side (no Firestore rules needed)
+    const updates: Record<string, any> = { updatedAt: FieldValue.serverTimestamp() };
+    if (uid) updates.uid = uid;
+    if (email) updates.email = email.toLowerCase();
+    await docSnap.ref.update(updates);
+
+    const data = docSnap.data();
+    const { password: _pw, ...safeData } = data;
+    res.json({ success: true, affiliate: { id: docSnap.id, ...safeData, ...updates, updatedAt: new Date().toISOString() } });
+  } catch (e: any) {
+    console.error('[affiliate/login-google]', e);
+    res.status(500).json({ error: 'Erreur lors de la connexion Google.' });
+  }
+});
+
+// ── Affiliate Register (soumet une demande d'adhésion) ────────────────────────
+router.post('/api/affiliate/register', requireDb, async (req, res) => {
+  try {
+    const { name, email, phone, message, uid } = req.body;
+    if (!name || !phone)
+      return res.status(400).json({ error: 'Nom et téléphone requis.' });
+
+    const docRef = await adminDb.collection('affiliate_requests').add({
+      name: name.trim(),
+      email: email ? email.toLowerCase().trim() : '',
+      phone: phone.trim(),
+      message: message || '',
+      ...(uid && { uid }),
+      status: 'pending',
+      createdAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
+    });
+
+    // Notify admin by email (fire-and-forget)
+    fireEmail(
+      () => {
+        const transporter = (globalThis as any).__smtpTransporter;
+        if (!transporter) return Promise.resolve();
+        return transporter.sendMail({
+          from: process.env.SMTP_USER,
+          to: ADMIN_EMAIL,
+          subject: `[Phénix] Nouvelle demande d'affiliation — ${name}`,
+          text: `Nom: ${name}\nEmail: ${email || 'N/A'}\nTél: ${phone}\nMessage: ${message || 'N/A'}`,
+        });
+      },
+      { type: 'affiliate_register', to: [ADMIN_EMAIL], affiliateName: name }
+    );
+
+    res.json({ success: true, id: docRef.id });
+  } catch (e: any) {
+    console.error('[affiliate/register]', e);
+    res.status(500).json({ error: 'Erreur lors de l\'envoi de la demande.' });
+  }
+});
+
 // ── Admin secret guard ────────────────────────────────────────────────────────
 const requireAdminSecret = (req: express.Request, res: express.Response, next: express.NextFunction) => {
   if (req.headers['x-admin-secret'] !== 'rena-admin-2024')
