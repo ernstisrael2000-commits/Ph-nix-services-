@@ -2057,6 +2057,135 @@ function PaymentMethodsSection() {
 }
 
 // ─── Section: Annonces / Notifications système ────────────────────────────────
+function PromoImageCard() {
+  const { settings, loading: sLoading } = useSettings();
+  const [url, setUrl] = useState('');
+  const [enabled, setEnabled] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    if (sLoading) return;
+    setUrl(settings?.promoImageUrl || '');
+    setEnabled(settings?.showPromoImage || false);
+  }, [settings, sLoading]);
+
+  async function handleSave() {
+    setSaving(true); setSaved(false);
+    try {
+      await updateSettings({ promoImageUrl: url.trim() || undefined, showPromoImage: enabled });
+      setSaved(true); setTimeout(() => setSaved(false), 2500);
+    } catch {} finally { setSaving(false); }
+  }
+
+  if (sLoading) return null;
+
+  return (
+    <div className="bg-white border border-gray-100 rounded-2xl overflow-hidden">
+      <div className="px-5 py-4 border-b border-gray-100 flex items-center gap-3">
+        <div className="h-9 w-9 rounded-xl bg-pink-50 flex items-center justify-center shrink-0">
+          <Image className="h-4.5 w-4.5 text-pink-500" />
+        </div>
+        <div className="flex-1">
+          <p className="font-black text-sm text-dark">Affiche Promotionnelle</p>
+          <p className="text-xs text-gray-400">Image popup affichée aux utilisateurs</p>
+        </div>
+        <button
+          onClick={() => setEnabled(v => !v)}
+          className={`shrink-0 transition-colors ${enabled ? 'text-emerald-500' : 'text-gray-300'}`}
+        >
+          {enabled ? <ToggleRight className="h-8 w-8" /> : <ToggleLeft className="h-8 w-8" />}
+        </button>
+      </div>
+      <div className="p-5 space-y-3">
+        <div className="space-y-1.5">
+          <Label className="text-xs font-bold text-gray-400 uppercase tracking-wider">URL de l'image</Label>
+          <Input
+            className="rounded-xl font-mono text-xs"
+            placeholder="https://exemple.com/affiche.jpg"
+            value={url}
+            onChange={e => setUrl(e.target.value)}
+          />
+        </div>
+        {url && (
+          <div className="rounded-xl overflow-hidden border border-gray-100 bg-gray-50 aspect-video flex items-center justify-center">
+            <img src={url} alt="Aperçu" className="max-h-48 object-contain" onError={e => { (e.currentTarget as HTMLImageElement).style.opacity = '0.3'; }} />
+          </div>
+        )}
+        <Button
+          onClick={handleSave}
+          disabled={saving}
+          className={`w-full rounded-xl text-white gap-2 shadow-sm ${saved ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-primary hover:bg-primary/90'}`}
+        >
+          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : saved ? <CheckCircle2 className="h-4 w-4" /> : null}
+          {saved ? 'Sauvegardé !' : enabled ? 'Enregistrer et afficher' : 'Enregistrer (masqué)'}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function GlobalAnnouncementCard() {
+  const { settings, loading: sLoading } = useSettings();
+  const [text, setText] = useState('');
+  const [enabled, setEnabled] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    if (sLoading) return;
+    setText(settings?.globalAnnouncement || '');
+    setEnabled(settings?.showGlobalAnnouncement || false);
+  }, [settings, sLoading]);
+
+  async function handleSave() {
+    setSaving(true); setSaved(false);
+    try {
+      await updateSettings({ globalAnnouncement: text.trim() || undefined, showGlobalAnnouncement: enabled });
+      setSaved(true); setTimeout(() => setSaved(false), 2500);
+    } catch {} finally { setSaving(false); }
+  }
+
+  if (sLoading) return null;
+
+  return (
+    <div className="bg-white border border-gray-100 rounded-2xl overflow-hidden">
+      <div className="px-5 py-4 border-b border-gray-100 flex items-center gap-3">
+        <div className="h-9 w-9 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+          <Bell className="h-4.5 w-4.5 text-primary" />
+        </div>
+        <div className="flex-1">
+          <p className="font-black text-sm text-dark">Annonce Globale</p>
+          <p className="text-xs text-gray-400">Popup textuelle visible par tous</p>
+        </div>
+        <button
+          onClick={() => setEnabled(v => !v)}
+          className={`shrink-0 transition-colors ${enabled ? 'text-emerald-500' : 'text-gray-300'}`}
+        >
+          {enabled ? <ToggleRight className="h-8 w-8" /> : <ToggleLeft className="h-8 w-8" />}
+        </button>
+      </div>
+      <div className="p-5 space-y-3">
+        <Textarea
+          className="rounded-xl resize-none text-sm"
+          rows={4}
+          placeholder="Texte de l'annonce…"
+          value={text}
+          onChange={e => setText(e.target.value)}
+        />
+        <Button
+          onClick={handleSave}
+          disabled={saving}
+          className={`w-full rounded-xl text-white gap-2 shadow-sm ${saved ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-primary hover:bg-primary/90'}`}
+        >
+          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : saved ? <CheckCircle2 className="h-4 w-4" /> : null}
+          {saved ? 'Sauvegardé !' : enabled ? 'Enregistrer et afficher' : 'Enregistrer (masqué)'}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 function NotificationsSection({ admin }: { admin: AdminAccount }) {
   const { notifications, loading, reload } = useSystemNotifications();
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -2093,7 +2222,9 @@ function NotificationsSection({ admin }: { admin: AdminAccount }) {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
+      <GlobalAnnouncementCard />
+      <PromoImageCard />
       <div className="flex items-center justify-between flex-wrap gap-2">
         <p className="text-sm text-gray-500">{notifications.length} notification{notifications.length !== 1 ? 's' : ''}</p>
         <div className="flex gap-2">

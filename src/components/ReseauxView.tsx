@@ -741,7 +741,7 @@ function PromotionDashboard({ client, onOpenWallet }: { client: Client; onOpenWa
                   <div className="relative mb-5">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
                     <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Rechercher un service..."
-                      className="w-full pl-9 pr-9 py-2.5 bg-white border border-gray-200 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all" />
+                      className="search-animated w-full pl-9 pr-9 py-2.5 bg-white border border-gray-200 rounded-2xl text-sm transition-colors" />
                     {search && (
                       <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
                         <X className="h-4 w-4" />

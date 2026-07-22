@@ -133,7 +133,7 @@ export default function TrackingView({ loggedClient, onRequestAuth, onOpenWallet
                 onChange={e => setTrackingNumber(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && handleSearch()}
                 placeholder="N° de suivi (ex: RNA-001234)"
-                className="w-full pl-10 pr-4 py-3 rounded-2xl border border-gray-200 bg-gray-50 text-sm font-semibold text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
+                className="search-animated w-full pl-10 pr-4 py-3 rounded-2xl border border-gray-200 bg-gray-50 text-sm font-semibold text-gray-800 placeholder:text-gray-400 transition-colors"
               />
             </div>
             <button

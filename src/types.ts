@@ -281,6 +281,8 @@ export interface AppSettings {
   admiQR?: string;
   globalAnnouncement?: string;
   showGlobalAnnouncement?: boolean;
+  promoImageUrl?: string;
+  showPromoImage?: boolean;
   officialWinners?: {
     id: string;
     name: string;

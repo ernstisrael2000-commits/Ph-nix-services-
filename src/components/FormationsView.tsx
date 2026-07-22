@@ -428,7 +428,7 @@ export default function FormationsView({ loggedClient, onOpenWallet, onClientLog
               placeholder="Rechercher un cours, instructeur…"
               value={searchQuery}
               onChange={e => onSearchChange?.(e.target.value)}
-              className="w-full h-12 pl-11 pr-10 rounded-2xl bg-white border border-gray-200 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-violet-400/40 focus:border-violet-300 transition-all shadow-sm"
+              className="search-animated w-full h-12 pl-11 pr-10 rounded-2xl bg-white border border-gray-200 text-sm text-gray-800 placeholder-gray-400 transition-colors shadow-sm"
             />
             {searchQuery && (
               <button

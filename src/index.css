@@ -49,6 +49,54 @@
   animation: ring 2s infinite;
 }
 
+@keyframes search-border-glow {
+  0%, 100% {
+    border-color: rgba(37, 99, 235, 0.45);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.07), 0 0 14px rgba(37, 99, 235, 0.07);
+  }
+  50% {
+    border-color: rgba(99, 102, 241, 0.85);
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.13), 0 0 22px rgba(99, 102, 241, 0.12);
+  }
+}
+
+.search-animated:focus {
+  outline: none !important;
+  animation: search-border-glow 2s ease-in-out infinite;
+}
+
+@keyframes gradient-spin {
+  0%   { --angle: 0deg; }
+  100% { --angle: 360deg; }
+}
+
+.search-wrapper-animated {
+  position: relative;
+}
+
+.search-wrapper-animated::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: linear-gradient(var(--angle, 0deg), #2563EB, #818cf8, #6366f1, #2563EB);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.search-wrapper-animated:focus-within::before {
+  opacity: 1;
+  animation: gradient-spin 3s linear infinite;
+}
+
+.search-wrapper-animated > input,
+.search-wrapper-animated > * {
+  position: relative;
+  z-index: 1;
+}
+
 @keyframes pulse-cta {
   0%, 100% { box-shadow: 0 0 0 0 rgba(109, 40, 217, 0.35); }
   50% { box-shadow: 0 0 0 8px rgba(109, 40, 217, 0); }

@@ -271,7 +271,7 @@ export default function HomeView({ onTrackingClick, onViewChange, loggedClient, 
           value={searchQuery}
           onChange={e => setSearchQuery(e.target.value)}
           placeholder="Rechercher un produit, jeu, carte..."
-          className="w-full h-12 pl-11 pr-10 rounded-2xl border border-gray-200 bg-white text-sm font-medium text-dark placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary shadow-sm transition-all"
+          className="search-animated w-full h-12 pl-11 pr-10 rounded-2xl border border-gray-200 bg-white text-sm font-medium text-dark placeholder:text-gray-400 shadow-sm transition-colors"
         />
         {searchQuery && (
           <button
