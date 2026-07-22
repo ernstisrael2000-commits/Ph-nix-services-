@@ -169,20 +169,18 @@ export default function Navbar({ currentView, onViewChange, loggedClient, onClie
                 <Users className={`h-[18px] w-[18px] ${currentView === 'affiliate' ? 'text-indigo-500' : 'text-gray-400 group-hover:text-indigo-500'}`} />
                 <span className={`text-[9px] font-bold uppercase tracking-wide ${currentView === 'affiliate' ? 'text-indigo-500' : 'text-gray-400/70 group-hover:text-indigo-500'}`}>Affilié</span>
               </button>
-              {showAdminButton && (
-                <button
-                  onClick={() => handleNav('admin')}
-                  className={`flex flex-col items-center justify-center gap-0.5 px-3 py-1.5 rounded-xl relative transition-all duration-200 group ${currentView === 'admin' ? 'bg-amber-50' : 'hover:bg-amber-50/60'}`}
-                >
-                  <ShieldCheck className={`h-[18px] w-[18px] ${currentView === 'admin' ? 'text-amber-500' : 'text-gray-400 group-hover:text-amber-500'}`} />
-                  <span className={`text-[9px] font-bold uppercase tracking-wide ${currentView === 'admin' ? 'text-amber-500' : 'text-gray-400/70 group-hover:text-amber-500'}`}>Admin</span>
-                  {pendingClientCount > 0 && (
-                    <span className="absolute top-0.5 right-0.5 bg-red-500 text-white text-[8px] font-black w-4 h-4 flex items-center justify-center rounded-full border-2 border-white">
-                      {pendingClientCount > 9 ? '9+' : pendingClientCount}
-                    </span>
-                  )}
-                </button>
-              )}
+              <button
+                onClick={() => handleNav('admin')}
+                className={`flex flex-col items-center justify-center gap-0.5 px-3 py-1.5 rounded-xl relative transition-all duration-200 group ${currentView === 'admin' ? 'bg-amber-50' : 'hover:bg-amber-50/60'}`}
+              >
+                <ShieldCheck className={`h-[18px] w-[18px] ${currentView === 'admin' ? 'text-amber-500' : 'text-gray-400 group-hover:text-amber-500'}`} />
+                <span className={`text-[9px] font-bold uppercase tracking-wide ${currentView === 'admin' ? 'text-amber-500' : 'text-gray-400/70 group-hover:text-amber-500'}`}>Admin</span>
+                {showAdminButton && pendingClientCount > 0 && (
+                  <span className="absolute top-0.5 right-0.5 bg-red-500 text-white text-[8px] font-black w-4 h-4 flex items-center justify-center rounded-full border-2 border-white">
+                    {pendingClientCount > 9 ? '9+' : pendingClientCount}
+                  </span>
+                )}
+              </button>
             </div>
 
             {/* Download + Share buttons — desktop */}
@@ -357,11 +355,16 @@ export default function Navbar({ currentView, onViewChange, loggedClient, onClie
                   </button>
                 </div>
               ) : (
-                <Button onClick={() => setShowAuthModal(true)}
-                  className="bg-primary hover:bg-[#1D4ED8] text-white text-xs font-bold px-3 py-1.5 h-auto rounded-xl flex items-center gap-1.5">
-                  <LogIn className="h-3.5 w-3.5" />
-                  <span className="hidden xs:inline">Connexion</span>
-                </Button>
+                <button
+                  onClick={() => setShowAuthModal(true)}
+                  className="group relative flex items-center gap-2 px-4 py-2 rounded-2xl font-bold text-sm text-white overflow-hidden transition-all duration-200 active:scale-[0.97] shadow-md shadow-primary/30 hover:shadow-lg hover:shadow-primary/40"
+                  style={{ background: 'linear-gradient(135deg, #3b6af5 0%, #5b21b6 100%)' }}
+                >
+                  {/* Shine overlay */}
+                  <span className="absolute inset-0 bg-white/0 group-hover:bg-white/10 transition-colors duration-200 rounded-2xl" />
+                  <LogIn className="h-3.5 w-3.5 shrink-0 relative z-10" />
+                  <span className="relative z-10">Se connecter</span>
+                </button>
               )}
 
               {/* Burger — mobile */}
@@ -490,18 +493,16 @@ export default function Navbar({ currentView, onViewChange, loggedClient, onClie
                 <Users className={`h-5 w-5 shrink-0 ${currentView === 'affiliate' ? 'text-indigo-500' : 'text-gray-400'}`} />
                 <span>Espace Affilié</span>
               </button>
-              {showAdminButton && (
-                <button onClick={() => handleNav('admin')}
-                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all relative ${currentView === 'admin' ? 'bg-amber-50 text-amber-600' : 'text-gray-600 hover:bg-amber-50/60'}`}>
-                  <ShieldCheck className={`h-5 w-5 shrink-0 ${currentView === 'admin' ? 'text-amber-500' : 'text-gray-400'}`} />
-                  <span>Administration</span>
-                  {pendingClientCount > 0 && (
-                    <span className="ml-auto bg-red-500 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full">
-                      {pendingClientCount}
-                    </span>
-                  )}
-                </button>
-              )}
+              <button onClick={() => handleNav('admin')}
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all relative ${currentView === 'admin' ? 'bg-amber-50 text-amber-600' : 'text-gray-600 hover:bg-amber-50/60'}`}>
+                <ShieldCheck className={`h-5 w-5 shrink-0 ${currentView === 'admin' ? 'text-amber-500' : 'text-gray-400'}`} />
+                <span>Administration</span>
+                {showAdminButton && pendingClientCount > 0 && (
+                  <span className="ml-auto bg-red-500 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full">
+                    {pendingClientCount}
+                  </span>
+                )}
+              </button>
 
               {!isInstalled && (
                 <>

@@ -12,7 +12,7 @@ import {
   MapPin, Weight, FileText, ChevronUp, Video,
   Link as LinkIcon, ArrowLeft, BookOpen,
   Layers, Save, Eye, EyeOff, GripVertical,
-  Wifi, TrendingUp, List, ChevronRight, Percent,
+  Wifi, TrendingUp, List, ChevronRight, Percent, Image,
 } from 'lucide-react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
