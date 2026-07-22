@@ -317,8 +317,20 @@ export default function ServicesView({ loggedClient, onOpenWallet, onRequestAuth
       {/* Cards grid */}
       <div className="max-w-3xl mx-auto px-4 pt-2">
         {loading ? (
-          <div className="flex justify-center py-20">
-            <Loader2 className="h-8 w-8 animate-spin text-indigo-500" />
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="bg-white rounded-3xl border border-gray-100 overflow-hidden shadow-sm">
+                <div className="w-full aspect-[4/3] bg-gray-100 animate-pulse" />
+                <div className="p-3 space-y-2">
+                  <div className="h-4 bg-gray-100 rounded-lg animate-pulse w-3/4" />
+                  <div className="h-3 bg-gray-100 rounded-lg animate-pulse w-1/2" />
+                  <div className="flex gap-2 pt-1">
+                    <div className="h-8 flex-1 bg-gray-100 rounded-xl animate-pulse" />
+                    <div className="h-8 flex-1 bg-gray-100 rounded-xl animate-pulse" />
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         ) : filteredServices.length === 0 ? (
           <div className="text-center py-20 bg-white rounded-3xl border border-dashed border-gray-200 shadow-sm">

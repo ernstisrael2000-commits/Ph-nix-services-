@@ -34,6 +34,7 @@ import {
 } from '../types';
 import AdminWalletManager from './AdminWalletManager';
 import AdminPromotionSection from './AdminPromotionSection';
+import AdminAffiliatesSection from './AdminAffiliatesSection';
 import PhenixAgent from './PhenixAgent';
 
 const ADMIN_SECRET = 'rena-admin-2024';
@@ -43,7 +44,7 @@ interface AdminDashboardProps {
   onLogout: () => void;
 }
 
-type Section = 'parcels' | 'products' | 'payment-methods' | 'notifications' | 'requests' | 'formations' | 'wallet' | 'cards' | 'promotion';
+type Section = 'parcels' | 'products' | 'payment-methods' | 'notifications' | 'requests' | 'formations' | 'wallet' | 'cards' | 'promotion' | 'affiliates';
 
 interface SystemNotif {
   id: string;
@@ -158,6 +159,7 @@ const NAV_SECTIONS = [
   { id: 'products'        as Section, label: 'Produits',    icon: LayoutGrid },
   { id: 'cards'           as Section, label: 'Cartes',      icon: CreditCard },
   { id: 'formations'      as Section, label: 'Formations',  icon: GraduationCap },
+  { id: 'affiliates'      as Section, label: 'Affiliés',    icon: Users },
   { id: 'promotion'       as Section, label: 'Promotion',   icon: Wifi },
   { id: 'payment-methods' as Section, label: 'Paiements',   icon: Wallet },
   { id: 'notifications'   as Section, label: 'Annonces',    icon: Info },
@@ -2171,6 +2173,7 @@ const SECTION_LABELS: Record<Section, string> = {
   products: 'Produits & Services',
   cards: 'Cartes & Recharges',
   formations: 'Formations',
+  affiliates: 'Gestion des Affiliés',
   promotion: 'Gestion Promotion',
   'payment-methods': 'Méthodes de paiement',
   notifications: 'Annonces système',
@@ -2256,6 +2259,7 @@ export default function AdminDashboard({ admin, onLogout }: AdminDashboardProps)
           {section === 'payment-methods' && <PaymentMethodsSection />}
           {section === 'notifications'   && <NotificationsSection admin={admin} />}
           {section === 'wallet'          && <AdminWalletManager />}
+          {section === 'affiliates'      && <AdminAffiliatesSection />}
           {section === 'promotion'       && <AdminPromotionSection />}
         </main>
       </div>

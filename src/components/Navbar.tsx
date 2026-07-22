@@ -1,4 +1,4 @@
-import { Package, ShieldCheck, LogIn, LogOut, Menu, X, Wallet, Bell, CheckCheck, Info, TrendingUp, TrendingDown, Trash2, Download, Share2, Smartphone, GraduationCap, MessageCircle, ArrowLeft, Home, User } from 'lucide-react';
+import { Package, ShieldCheck, LogIn, LogOut, Menu, X, Wallet, Bell, CheckCheck, Info, TrendingUp, TrendingDown, Trash2, Download, Share2, Smartphone, GraduationCap, MessageCircle, ArrowLeft, Home, User, Users } from 'lucide-react';
 import RenaLogo from './RenaLogo';
 import { Button } from './ui/button';
 import { auth } from '@/lib/firebase';
@@ -162,6 +162,13 @@ export default function Navbar({ currentView, onViewChange, loggedClient, onClie
             {/* Desktop nav */}
             <div className="hidden md:flex items-center gap-1">
               {NAV_ITEMS.map(item => <NavButton key={item.key} item={item} />)}
+              <button
+                onClick={() => handleNav('affiliate')}
+                className={`flex flex-col items-center justify-center gap-0.5 px-3 py-1.5 rounded-xl transition-all duration-200 group ${currentView === 'affiliate' ? 'bg-indigo-50' : 'hover:bg-indigo-50/60'}`}
+              >
+                <Users className={`h-[18px] w-[18px] ${currentView === 'affiliate' ? 'text-indigo-500' : 'text-gray-400 group-hover:text-indigo-500'}`} />
+                <span className={`text-[9px] font-bold uppercase tracking-wide ${currentView === 'affiliate' ? 'text-indigo-500' : 'text-gray-400/70 group-hover:text-indigo-500'}`}>Affilié</span>
+              </button>
               {showAdminButton && (
                 <button
                   onClick={() => handleNav('admin')}
@@ -478,6 +485,11 @@ export default function Navbar({ currentView, onViewChange, loggedClient, onClie
                 })
               )}
 
+              <button onClick={() => handleNav('affiliate')}
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all ${currentView === 'affiliate' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-indigo-50/60'}`}>
+                <Users className={`h-5 w-5 shrink-0 ${currentView === 'affiliate' ? 'text-indigo-500' : 'text-gray-400'}`} />
+                <span>Espace Affilié</span>
+              </button>
               {showAdminButton && (
                 <button onClick={() => handleNav('admin')}
                   className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all relative ${currentView === 'admin' ? 'bg-amber-50 text-amber-600' : 'text-gray-600 hover:bg-amber-50/60'}`}>

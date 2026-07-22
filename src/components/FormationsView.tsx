@@ -340,14 +340,28 @@ export default function FormationsView({ loggedClient, onOpenWallet, onClientLog
   // ── Render: Loading ─────────────────────────────────────────────────────────
   if (loading) {
     return (
-      <div className="min-h-[60vh] flex items-center justify-center">
-        <div className="text-center">
-          <div className="relative mx-auto mb-4 w-16 h-16">
-            <div className="absolute inset-0 rounded-full border-4 border-violet-100" />
-            <div className="absolute inset-0 rounded-full border-4 border-t-violet-600 animate-spin" />
-            <GraduationCap className="absolute inset-0 m-auto h-7 w-7 text-violet-600" />
-          </div>
-          <p className="text-gray-600 font-semibold">Chargement des formations...</p>
+      <div className="min-h-screen bg-[#f0f2ff] px-4 py-6">
+        {/* Header skeleton */}
+        <div className="max-w-5xl mx-auto mb-6 space-y-3">
+          <div className="h-8 w-48 bg-white rounded-xl animate-pulse" />
+          <div className="h-10 w-full max-w-sm bg-white rounded-xl animate-pulse" />
+        </div>
+        {/* Cards skeleton */}
+        <div className="max-w-5xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100">
+              <div className="h-40 bg-gray-100 animate-pulse" />
+              <div className="p-4 space-y-2">
+                <div className="h-5 bg-gray-100 rounded-lg animate-pulse w-3/4" />
+                <div className="h-3.5 bg-gray-100 rounded-lg animate-pulse w-full" />
+                <div className="h-3.5 bg-gray-100 rounded-lg animate-pulse w-2/3" />
+                <div className="flex justify-between items-center pt-2">
+                  <div className="h-5 w-16 bg-gray-100 rounded-full animate-pulse" />
+                  <div className="h-8 w-24 bg-gray-100 rounded-xl animate-pulse" />
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     );

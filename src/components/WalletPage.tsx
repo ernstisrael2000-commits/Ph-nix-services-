@@ -526,9 +526,21 @@ export default function WalletPage({ clientId, initialClient, onLogout, onBack }
 
         {/* Virtual card */}
         {loading ? (
-          <div className="w-full rounded-[1.75rem] bg-violet-300/50 flex items-center justify-center shadow-xl"
+          <div className="w-full rounded-[1.75rem] bg-gray-100 animate-pulse shadow-xl"
             style={{ aspectRatio: '1.75/1' }}>
-            <Loader2 className="h-8 w-8 animate-spin text-violet-500" />
+            <div className="h-full p-6 flex flex-col justify-between">
+              <div className="flex justify-between items-start">
+                <div className="space-y-2">
+                  <div className="h-3 w-20 bg-gray-200 rounded-full" />
+                  <div className="h-6 w-32 bg-gray-200 rounded-full" />
+                </div>
+                <div className="h-8 w-8 bg-gray-200 rounded-full" />
+              </div>
+              <div className="space-y-2">
+                <div className="h-3 w-16 bg-gray-200 rounded-full" />
+                <div className="h-4 w-40 bg-gray-200 rounded-full" />
+              </div>
+            </div>
           </div>
         ) : client ? (
           <VirtualCard client={client} balance={balance} rate={rate}
@@ -619,7 +631,18 @@ export default function WalletPage({ clientId, initialClient, onLogout, onBack }
                 transition={{ duration: 0.3 }} className="overflow-hidden border-t border-gray-100">
                 <div className="p-3 space-y-2">
                   {txLoading ? (
-                    <div className="flex justify-center py-6"><Loader2 className="h-5 w-5 animate-spin text-violet-400" /></div>
+                    <div className="space-y-2 py-2">
+                      {Array.from({ length: 4 }).map((_, i) => (
+                        <div key={i} className="flex items-center gap-3 p-2 rounded-xl">
+                          <div className="h-8 w-8 rounded-full bg-gray-100 animate-pulse shrink-0" />
+                          <div className="flex-1 space-y-1.5">
+                            <div className="h-3 bg-gray-100 rounded animate-pulse w-2/3" />
+                            <div className="h-2.5 bg-gray-100 rounded animate-pulse w-1/3" />
+                          </div>
+                          <div className="h-4 w-14 bg-gray-100 rounded animate-pulse" />
+                        </div>
+                      ))}
+                    </div>
                   ) : transactions.length === 0 ? (
                     <div className="text-center py-8">
                       <History className="h-8 w-8 text-gray-200 mx-auto mb-2" />

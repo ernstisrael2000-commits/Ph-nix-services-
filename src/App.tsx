@@ -41,7 +41,7 @@ function PageSpinner() {
   );
 }
 
-type ViewType = 'tracking' | 'services' | 'admin' | 'wallet' | 'formations' | 'promotion';
+type ViewType = 'tracking' | 'services' | 'admin' | 'wallet' | 'formations' | 'promotion' | 'affiliate';
 
 export default function App() {
   const [view, setView] = useState<ViewType>('services');
@@ -83,28 +83,21 @@ export default function App() {
   const [loggedAffiliate, setLoggedAffiliate] = useState<Affiliate | null>(() => {
     try { const s = localStorage.getItem('rena_affiliate'); return s ? JSON.parse(s) : null; } catch { return null; }
   });
-  const [showAffiliateDashboard, setShowAffiliateDashboard] = useState(false);
-  const [showAffiliateLogin, setShowAffiliateLogin] = useState(false);
 
   const handleAffiliateLogin = (affiliate: Affiliate) => {
     setLoggedAffiliate(affiliate);
     localStorage.setItem('rena_affiliate', JSON.stringify(affiliate));
-    setShowAffiliateLogin(false);
-    setShowAffiliateDashboard(true);
+    handleViewChange('affiliate');
   };
 
   const handleAffiliateLogout = () => {
     setLoggedAffiliate(null);
     localStorage.removeItem('rena_affiliate');
-    setShowAffiliateDashboard(false);
+    handleViewChange('services');
   };
 
   const handleAffiliateAccess = () => {
-    if (loggedAffiliate) {
-      setShowAffiliateDashboard(true);
-    } else {
-      setShowAffiliateLogin(true);
-    }
+    handleViewChange('affiliate');
   };
 
   // Offline detection via browser network events (no Firestore round-trip)
@@ -259,7 +252,7 @@ export default function App() {
           )}
         </AnimatePresence>
 
-        {view !== 'admin' && view !== 'promotion' && !isServicesModalOpen && (
+        {view !== 'admin' && view !== 'promotion' && view !== 'affiliate' && !isServicesModalOpen && (
           <BottomNav
             currentView={view}
             onViewChange={(v) => {
@@ -283,7 +276,7 @@ export default function App() {
           />
         )}
 
-        <main className={`animate-in fade-in duration-300 ${view !== 'wallet' ? 'pt-14' : ''} flex-grow relative ${view !== 'admin' && view !== 'wallet' && view !== 'promotion' ? 'pb-[74px]' : ''}`}>
+        <main className={`animate-in fade-in duration-300 ${view !== 'wallet' ? 'pt-14' : ''} flex-grow relative ${view !== 'admin' && view !== 'wallet' && view !== 'promotion' && view !== 'affiliate' ? 'pb-[74px]' : ''}`}>
           <Suspense fallback={<PageSpinner />}>
             {view === 'tracking' && (
               <TrackingView
@@ -343,6 +336,15 @@ export default function App() {
               />
             )}
 
+            {view === 'affiliate' && (
+              loggedAffiliate
+                ? <AffiliateDashboardPro
+                    affiliateId={loggedAffiliate.id!}
+                    onLogout={handleAffiliateLogout}
+                  />
+                : <AffiliateLogin onLogin={handleAffiliateLogin} />
+            )}
+
             {view === 'admin' && (
               loggedAdmin
                 ? <AdminDashboard onLogout={handleAdminLogout} admin={loggedAdmin} />
@@ -351,7 +353,7 @@ export default function App() {
           </Suspense>
         </main>
 
-        {view !== 'admin' && view !== 'formations' && view !== 'tracking' && view !== 'promotion' && (
+        {view !== 'admin' && view !== 'formations' && view !== 'tracking' && view !== 'promotion' && view !== 'affiliate' && (
           <footer className="py-12 border-t mt-auto bg-white pb-24">
             <div className="max-w-7xl mx-auto px-4 text-center">
               <div className="flex items-center justify-center gap-2 mb-4">
@@ -419,46 +421,6 @@ export default function App() {
             onAdminPasswordLogin={() => { handleViewChange('admin'); setShowAuthModal(false); }}
           />
 
-          {/* Affiliate Login Overlay */}
-          <AnimatePresence>
-            {showAffiliateLogin && (
-              <motion.div
-                className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                onClick={() => setShowAffiliateLogin(false)}
-              >
-                <motion.div
-                  className="w-full max-w-sm"
-                  initial={{ scale: 0.95, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  exit={{ scale: 0.95, opacity: 0 }}
-                  onClick={e => e.stopPropagation()}
-                >
-                  <AffiliateLogin onLogin={handleAffiliateLogin} />
-                </motion.div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          {/* Affiliate Dashboard Overlay */}
-          <AnimatePresence>
-            {showAffiliateDashboard && loggedAffiliate && (
-              <motion.div
-                className="fixed inset-0 z-40 bg-white overflow-y-auto"
-                initial={{ x: '100%' }}
-                animate={{ x: 0 }}
-                exit={{ x: '100%' }}
-                transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-              >
-                <AffiliateDashboardPro
-                  affiliateId={loggedAffiliate.id!}
-                  onLogout={handleAffiliateLogout}
-                />
-              </motion.div>
-            )}
-          </AnimatePresence>
         </Suspense>
 
         <PWAInstallPrompt />

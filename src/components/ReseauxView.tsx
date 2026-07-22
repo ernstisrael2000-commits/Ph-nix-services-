@@ -706,7 +706,18 @@ function PromotionDashboard({ client, onOpenWallet }: { client: Client; onOpenWa
                       initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}
                       className="space-y-4">
                       {loadingServices ? (
-                        <div className="flex justify-center py-12"><div className="h-6 w-6 rounded-full border-2 border-primary/20 border-t-primary animate-spin" /></div>
+                        <div className="space-y-3">
+                          {Array.from({ length: 4 }).map((_, i) => (
+                            <div key={i} className="bg-white rounded-2xl border border-gray-100 p-4 flex items-center gap-3">
+                              <div className="h-10 w-10 rounded-xl bg-gray-100 animate-pulse shrink-0" />
+                              <div className="flex-1 space-y-2">
+                                <div className="h-4 bg-gray-100 rounded-lg animate-pulse w-2/3" />
+                                <div className="h-3 bg-gray-100 rounded-lg animate-pulse w-1/3" />
+                              </div>
+                              <div className="h-8 w-20 bg-gray-100 rounded-xl animate-pulse shrink-0" />
+                            </div>
+                          ))}
+                        </div>
                       ) : currentServices.length === 0 ? (
                         <div className="bg-white rounded-2xl border border-gray-100 p-8 text-center">
                           <p className="text-sm text-gray-400 font-semibold">Aucun service dans cette catégorie</p>
@@ -761,8 +772,14 @@ function PromotionDashboard({ client, onOpenWallet }: { client: Client; onOpenWa
                       <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-3">Choisissez une plateforme</p>
                       {loadingServices ? (
                         <div className="grid grid-cols-2 gap-3">
-                          {[1,2,3,4].map(i => (
-                            <div key={i} className="h-28 bg-white rounded-2xl border border-gray-100 animate-pulse" />
+                          {Array.from({ length: 6 }).map((_, i) => (
+                            <div key={i} className="bg-white rounded-2xl border border-gray-100 overflow-hidden animate-pulse">
+                              <div className="h-16 bg-gray-100" />
+                              <div className="p-3 space-y-2">
+                                <div className="h-3.5 bg-gray-100 rounded w-2/3" />
+                                <div className="h-3 bg-gray-100 rounded w-1/3" />
+                              </div>
+                            </div>
                           ))}
                         </div>
                       ) : (
