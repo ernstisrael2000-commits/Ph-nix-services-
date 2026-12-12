@@ -129,7 +129,6 @@ export default async function handler(req: any, res: any) {
                 value: { booleanValue: true },
               },
             },
-            orderBy: [{ field: { fieldPath: 'createdAt' }, direction: 'DESCENDING' }],
           },
         }),
       }
@@ -146,7 +145,9 @@ export default async function handler(req: any, res: any) {
       .map((row) => {
         const id = (row.document.name as string).split('/').pop();
         return { id, ...parseFields(row.document.fields || {}) };
-      });
+      })
+      // Sort here instead of in Firestore to avoid requiring a composite index.
+      .sort((a: any, b: any) => (b.createdAt?._seconds || 0) - (a.createdAt?._seconds || 0));
 
     return res.status(200).json({ formations });
   } catch (e: any) {
