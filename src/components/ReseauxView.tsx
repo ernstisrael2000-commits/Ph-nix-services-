@@ -1397,8 +1397,8 @@ function PromotionLanding({ onLogin }: { onLogin: () => void }) {
                     ? `border-transparent bg-gradient-to-br ${cfg.gradient} text-white shadow-lg`
                     : 'border-gray-100 bg-white hover:border-gray-200 hover:shadow-sm'
                 }`}>
-                <div className={`h-12 w-12 rounded-xl flex items-center justify-center ${isActive ? 'bg-white/20' : cfg.iconBg || 'bg-gray-100'}`}>
-                  <PlatformIcon pKey={p.key} className={`h-7 w-7 ${isActive ? 'text-white' : cfg.iconColor || 'text-gray-600'}`} />
+                <div className={`h-12 w-12 rounded-xl flex items-center justify-center overflow-hidden ${isActive ? 'bg-white shadow-md' : cfg.iconBg || 'bg-gray-100'}`}>
+                  {PlatformBrandLogo({ pKey: p.key, size: 34 }) || <PlatformIcon pKey={p.key} className={`h-7 w-7 ${isActive ? 'text-gray-800' : cfg.iconColor || 'text-gray-600'}`} />}
                 </div>
                 <div className="text-center">
                   <p className={`font-black text-sm leading-tight ${isActive ? 'text-white' : 'text-gray-900'}`}>{p.label || p.name}</p>
