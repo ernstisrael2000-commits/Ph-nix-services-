@@ -56,6 +56,7 @@ const STATIC_PLATFORMS = [
   { key: 'spotify',   label: 'Spotify',   icon: SpotifyIcon,  gradient: 'from-emerald-500 to-teal-600',lightBg: 'bg-emerald-50',border: 'border-emerald-200',text: 'text-emerald-700',iconBg:'bg-emerald-50',iconColor:'text-emerald-600'},
   { key: 'telegram',  label: 'Telegram',  icon: TelegramIcon, gradient: 'from-sky-400 to-blue-500',    lightBg: 'bg-sky-50',    border: 'border-sky-200',   text: 'text-sky-600',   iconBg: 'bg-sky-50',   iconColor: 'text-sky-600' },
   { key: 'twitter',   label: 'Twitter/X', icon: XTwitterIcon, gradient: 'from-gray-600 to-gray-800',   lightBg: 'bg-gray-50',   border: 'border-gray-200',  text: 'text-gray-800',  iconBg: 'bg-gray-100', iconColor: 'text-gray-700' },
+  { key: 'threads',   label: 'Threads',   icon: null,         gradient: 'from-gray-700 to-black',       lightBg: 'bg-gray-50',   border: 'border-gray-200',  text: 'text-gray-800',  iconBg: 'bg-gray-100', iconColor: 'text-gray-800' },
   { key: 'google',    label: 'Google',    icon: GoogleIcon,   gradient: 'from-red-400 to-yellow-400',  lightBg: 'bg-orange-50', border: 'border-orange-200',text: 'text-orange-700',iconBg: 'bg-orange-50',iconColor: 'text-orange-600'},
 ];
 
@@ -229,8 +230,17 @@ function VideoSection({ videoUrl }: { videoUrl?: string }) {
   );
 }
 
+// Les clés venant de l'admin peuvent contenir des suffixes (ex. "facebook_")
+function normalizePlatformKey(pKey: string): string {
+  const k = (pKey || '').toLowerCase().replace(/[^a-z]/g, '');
+  if (k === 'thread') return 'threads';
+  if (k === 'twitterx' || k === 'x') return 'twitter';
+  return k;
+}
+
 // ─── Branded platform logo (colorful brand SVGs) ────────────────────────────
-function PlatformBrandLogo({ pKey, size = 40 }: { pKey: string; size?: number }) {
+function PlatformBrandLogo({ pKey: rawKey, size = 40 }: { pKey: string; size?: number }) {
+  const pKey = normalizePlatformKey(rawKey);
   const s = size;
   if (pKey === 'youtube') return (
     <svg viewBox="0 0 90 64" width={s} height={s * 64 / 90}>
@@ -299,12 +309,20 @@ function PlatformBrandLogo({ pKey, size = 40 }: { pKey: string; size?: number })
       <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
     </svg>
   );
+  if (pKey === 'threads') return (
+    <svg viewBox="0 0 24 24" width={s} height={s}>
+      <rect width="24" height="24" rx="6" fill="#000"/>
+      <text x="12" y="17.5" textAnchor="middle" fontFamily="Arial, Helvetica, sans-serif" fontSize="15" fontWeight="900" fill="#fff">@</text>
+    </svg>
+  );
   return null;
 }
 
 // ─── Platform icon helper ─────────────────────────────────────────────────────
-function PlatformIcon({ pKey, className = 'h-5 w-5' }: { pKey: string; className?: string }) {
+function PlatformIcon({ pKey: rawKey, className = 'h-5 w-5' }: { pKey: string; className?: string }) {
+  const pKey = normalizePlatformKey(rawKey);
   if (pKey === 'tiktok') return <TikTokIcon className={className} />;
+  if (pKey === 'threads') return <span className={`font-black ${className} flex items-center justify-center`}>@</span>;
   if (pKey === 'spotify') return <SpotifyIcon className={className} />;
   if (pKey === 'telegram') return <TelegramIcon className={className} />;
   if (pKey === 'twitter') return <XTwitterIcon className={className} />;
@@ -316,7 +334,8 @@ function PlatformIcon({ pKey, className = 'h-5 w-5' }: { pKey: string; className
 }
 
 // ─── Get static config for a platform ────────────────────────────────────────
-function getPlatformConfig(pKey: string) {
+function getPlatformConfig(rawKey: string) {
+  const pKey = normalizePlatformKey(rawKey);
   return STATIC_PLATFORMS.find(p => p.key === pKey) || {
     key: pKey, label: pKey, icon: null,
     gradient: 'from-indigo-500 to-purple-600', lightBg: 'bg-indigo-50',
@@ -484,12 +503,12 @@ function PromotionDashboard({ client, onOpenWallet }: { client: Client; onOpenWa
 
   // Merge API platforms with static config
   const platforms = apiPlatforms.length > 0
-    ? apiPlatforms.filter(ap => ap.active !== false).map(ap => ({ ...getPlatformConfig(ap.key), ...ap }))
+    ? apiPlatforms.filter(ap => ap.active !== false).map(ap => ({ ...ap, ...getPlatformConfig(ap.key), logoUrl: ap.logoUrl, customFields: ap.customFields, videoUrl: ap.videoUrl }))
     : STATIC_PLATFORMS;
 
   const getCategories = (pKey: string): string[] => {
     if (apiServices.length > 0) {
-      const cats = [...new Set(apiServices.filter(s => s.platformKey === pKey && s.active !== false).map(s => s.category))];
+      const cats = [...new Set(apiServices.filter(s => normalizePlatformKey(s.platformKey || '') === normalizePlatformKey(pKey) && s.active !== false).map(s => s.category))];
       return cats.length > 0 ? cats : Object.keys(STATIC_SERVICES[pKey] || {});
     }
     return Object.keys(STATIC_SERVICES[pKey] || {});
@@ -497,13 +516,13 @@ function PromotionDashboard({ client, onOpenWallet }: { client: Client; onOpenWa
 
   const getServices = (pKey: string, cat: string) => {
     if (apiServices.length > 0) {
-      return apiServices.filter(s => s.platformKey === pKey && s.category === cat && s.active !== false);
+      return apiServices.filter(s => normalizePlatformKey(s.platformKey || '') === normalizePlatformKey(pKey) && s.category === cat && s.active !== false);
     }
     return (STATIC_SERVICES[pKey]?.[cat] || []).map((s, i) => ({ ...s, id: `${pKey}-${cat}-${i}` }));
   };
 
   const getServiceCount = (pKey: string) => {
-    if (apiServices.length > 0) return apiServices.filter(s => s.platformKey === pKey && s.active !== false).length;
+    if (apiServices.length > 0) return apiServices.filter(s => normalizePlatformKey(s.platformKey || '') === normalizePlatformKey(pKey) && s.active !== false).length;
     return Object.values(STATIC_SERVICES[pKey] || {}).flat().length;
   };
 
@@ -1284,11 +1303,11 @@ function PromotionLanding({ onLogin }: { onLogin: () => void }) {
   }, []);
 
   const platforms = apiPlatforms.length > 0
-    ? apiPlatforms.filter(ap => ap.active !== false).map(ap => ({ ...getPlatformConfig(ap.key), ...ap }))
+    ? apiPlatforms.filter(ap => ap.active !== false).map(ap => ({ ...ap, ...getPlatformConfig(ap.key), logoUrl: ap.logoUrl, customFields: ap.customFields, videoUrl: ap.videoUrl }))
     : STATIC_PLATFORMS;
 
   const getServiceCount = (pKey: string) => {
-    if (apiServices.length > 0) return apiServices.filter(s => s.platformKey === pKey && s.active !== false).length;
+    if (apiServices.length > 0) return apiServices.filter(s => normalizePlatformKey(s.platformKey || '') === normalizePlatformKey(pKey) && s.active !== false).length;
     return Object.values(STATIC_SERVICES[pKey] || {}).flat().length;
   };
 
@@ -1403,7 +1422,16 @@ function PromotionLanding({ onLogin }: { onLogin: () => void }) {
                     <p className="text-xs text-gray-400 mt-0.5">{svc.description}</p>
                   </div>
                   <div className={`h-9 w-9 rounded-xl bg-gradient-to-br ${plt.gradient} flex items-center justify-center text-white shrink-0 ml-3`}>
-                    <PlatformIcon pKey={activePlatform} className="h-4 w-4" />
+                    {(() => {
+                      const n = svc.name.toLowerCase();
+                      const Icon = n.includes('abonn') || n.includes('follower') || n.includes('fans') ? Users
+                        : n.includes('vue') ? Eye
+                        : n.includes('like') || n.includes('cœur') || n.includes('coeur') || n.includes('réaction') ? Heart
+                        : n.includes('commentaire') ? MessageCircle
+                        : n.includes('partage') ? Share2
+                        : Zap;
+                      return <Icon className="h-4 w-4" />;
+                    })()}
                   </div>
                 </div>
                 <div className="flex items-end justify-between">

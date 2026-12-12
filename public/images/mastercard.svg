@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#111827"/><stop offset="1" stop-color="#7f1d1d"/></linearGradient></defs>
+<rect width="800" height="600" fill="url(#g)"/>
+<circle cx="680" cy="80" r="190" fill="#ffffff" opacity="0.14"/>
+<circle cx="90" cy="540" r="160" fill="#000000" opacity="0.12"/>
+<g transform="translate(400 235)"><rect x="-170" y="-105" width="340" height="210" rx="28" fill="#ffffff" opacity="0.96"/><rect x="-170" y="-62" width="340" height="42" fill="#111827" opacity="0.88"/><rect x="-135" y="8" width="62" height="44" rx="8" fill="#fbbf24"/><rect x="-135" y="72" width="150" height="16" rx="8" fill="#9ca3af"/><circle cx="82" cy="58" r="38" fill="#eb001b"/><circle cx="132" cy="58" r="38" fill="#f79e1b" opacity="0.92"/></g>
+<text x="400" y="445" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="58" font-weight="900" fill="#ffffff">Mastercard</text>
+<text x="400" y="500" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="600" fill="#ffffff" opacity="0.88">Carte prépayée internationale</text>
+<text x="400" y="558" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="800" letter-spacing="4" fill="#ffffff" opacity="0.75">PHÉNIX SERVICES</text>
+</svg>

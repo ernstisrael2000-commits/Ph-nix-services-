@@ -181,7 +181,7 @@ export default function ShippingView() {
                             className="absolute inset-0 w-full h-full object-cover opacity-60"
                             referrerPolicy="no-referrer"
                             onError={(e) => {
-                                (e.target as HTMLImageElement).src = 'https://picsum.photos/seed/instruction/400/225';
+                                (e.target as HTMLImageElement).src = '/images/colis.svg';
                             }}
                           />
                         </a>

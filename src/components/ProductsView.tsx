@@ -19,6 +19,7 @@ import { useProducts, useGames, useCardTopups, useSettings } from '../services/p
 import { submitClientPurchase, useClientData, useClientPendingPurchase } from '../services/clientService';
 import { Client } from '../types';
 import { toast } from 'sonner';
+import { resolveServiceImage } from '../lib/serviceImages';
 
 const WHATSAPP_NUMBER = '+50939442830';
 
@@ -276,10 +277,10 @@ export default function ProductsView({ loggedClient, onOpenWallet, onViewChange,
                       >
                         <div className="relative aspect-[4/3] overflow-hidden bg-gray-100">
                           <img
-                            src={card.image}
+                            src={resolveServiceImage(card.name, card.image)}
                             alt={card.name}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                            onError={e => { (e.target as HTMLImageElement).src = 'https://picsum.photos/seed/card/400/300'; }}
+                            onError={e => { (e.target as HTMLImageElement).src = resolveServiceImage(card.name); }}
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
                           <div className="absolute bottom-2 left-2">
@@ -336,10 +337,10 @@ export default function ProductsView({ loggedClient, onOpenWallet, onViewChange,
                     >
                       <div className="relative aspect-square overflow-hidden bg-gray-100">
                         <img
-                          src={game.image}
+                          src={resolveServiceImage(game.name, game.image)}
                           alt={game.name}
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                          onError={e => { (e.target as HTMLImageElement).src = 'https://picsum.photos/seed/game/400/400'; }}
+                          onError={e => { (e.target as HTMLImageElement).src = resolveServiceImage(game.name); }}
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
                         {(game.catalog?.length > 0) && (
@@ -404,10 +405,10 @@ export default function ProductsView({ loggedClient, onOpenWallet, onViewChange,
                     >
                       <div className="relative aspect-[4/3] overflow-hidden bg-gray-100">
                         <img
-                          src={product.image}
+                          src={resolveServiceImage(product.name, product.image)}
                           alt={product.name}
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                          onError={e => { (e.target as HTMLImageElement).src = 'https://picsum.photos/seed/rena/400/300'; }}
+                          onError={e => { (e.target as HTMLImageElement).src = resolveServiceImage(product.name); }}
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
                         <div className="absolute top-2 right-2">
@@ -447,10 +448,10 @@ export default function ProductsView({ loggedClient, onOpenWallet, onViewChange,
               {/* Header with game image */}
               <div className="relative h-44 shrink-0 overflow-hidden bg-gray-900">
                 <img
-                  src={selectedGame.image}
+                  src={resolveServiceImage(selectedGame.name, selectedGame.image)}
                   alt={selectedGame.name}
                   className="w-full h-full object-cover opacity-80"
-                  onError={e => { (e.target as HTMLImageElement).src = 'https://picsum.photos/seed/game/600/300'; }}
+                  onError={e => { (e.target as HTMLImageElement).src = resolveServiceImage(selectedGame.name); }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-gray-900/80 via-gray-900/30 to-transparent" />
                 <button
@@ -680,7 +681,7 @@ export default function ProductsView({ loggedClient, onOpenWallet, onViewChange,
             {selectedCardForRecharge && (
               <div className="p-4 rounded-2xl bg-black/20 border border-white/10 flex items-center gap-3">
                 <div className="h-14 w-14 rounded-xl overflow-hidden bg-white/10 shrink-0">
-                  <img src={selectedCardForRecharge.image} alt="" className="w-full h-full object-cover" />
+                  <img src={resolveServiceImage(selectedCardForRecharge.name, selectedCardForRecharge.image)} alt="" className="w-full h-full object-cover" />
                 </div>
                 <div>
                   <p className="text-[10px] font-black text-white/40 uppercase tracking-widest">Carte sélectionnée</p>
@@ -864,7 +865,7 @@ export default function ProductsView({ loggedClient, onOpenWallet, onViewChange,
               {/* Hero image */}
               <div className="relative w-full aspect-[4/3] shrink-0">
                 <img
-                  src={selectedProduct.image}
+                  src={resolveServiceImage(selectedProduct.name, selectedProduct.image)}
                   alt={selectedProduct.name}
                   className="w-full h-full object-cover"
                   referrerPolicy="no-referrer"

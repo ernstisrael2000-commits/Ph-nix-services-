@@ -15,6 +15,7 @@ import { Dialog, DialogContent } from './ui/dialog';
 import CoursePlayer from './CoursePlayer';
 import { Button } from './ui/button';
 import { Formation, FormationModule, FormationChapter } from '../types';
+import { resolveServiceImage } from '../lib/serviceImages';
 import { Client } from '../types';
 import { toast } from 'sonner';
 import { useSettings } from '../services/parcelService';
@@ -386,7 +387,7 @@ export default function FormationsView({ loggedClient, onOpenWallet, onClientLog
               <div className="flex items-center gap-3 p-3 rounded-xl bg-violet-50 border border-violet-100">
                 <div className={`h-10 w-10 rounded-xl overflow-hidden shrink-0 bg-gradient-to-br ${levelGradients[pendingFormation.level] || 'from-violet-500 to-purple-700'} flex items-center justify-center`}>
                   {pendingFormation.coverImage
-                    ? <img src={pendingFormation.coverImage} alt="" className="w-full h-full object-cover" />
+                    ? <img src={resolveServiceImage(pendingFormation.title, pendingFormation.coverImage)} alt="" className="w-full h-full object-cover" />
                     : <GraduationCap className="h-5 w-5 text-white/40" />}
                 </div>
                 <div className="min-w-0">
@@ -780,7 +781,7 @@ function CourseCard({ formation, i, owned, fav, disc, onOpen, onFav, rate = 146 
       {/* Cover */}
       <div className="relative h-48 overflow-hidden shrink-0">
         {formation.coverImage ? (
-          <img src={formation.coverImage} alt={formation.title} className={`w-full h-full object-cover transition-transform duration-700 ${isComingSoon ? 'grayscale-[30%]' : 'group-hover:scale-108'}`} />
+          <img src={resolveServiceImage(formation.title, formation.coverImage)} alt={formation.title} className={`w-full h-full object-cover transition-transform duration-700 ${isComingSoon ? 'grayscale-[30%]' : 'group-hover:scale-108'}`} />
         ) : (
           <div className={`w-full h-full flex items-center justify-center bg-gradient-to-br ${isComingSoon ? 'from-gray-400 to-gray-600' : levelGradients[formation.level] || 'from-violet-500 to-purple-700'}`}>
             <GraduationCap className="h-16 w-16 text-white/20" />
@@ -915,7 +916,7 @@ function InProgressCard({ formation, pct, onContinue, onDetails, i }: {
     >
       <div className="relative h-36 overflow-hidden shrink-0">
         {formation.coverImage ? (
-          <img src={formation.coverImage} alt={formation.title} className="w-full h-full object-cover" />
+          <img src={resolveServiceImage(formation.title, formation.coverImage)} alt={formation.title} className="w-full h-full object-cover" />
         ) : (
           <div className={`w-full h-full bg-gradient-to-br ${levelGradients[formation.level] || 'from-violet-500 to-purple-700'} flex items-center justify-center`}>
             <GraduationCap className="h-12 w-12 text-white/20" />
@@ -1082,7 +1083,7 @@ function StudentDashboard({ loggedClient, myCourses, progressMap, favorites, onP
                 {/* Cover image */}
                 <div className="relative h-44 mx-4 mt-3 rounded-2xl overflow-hidden">
                   {f.coverImage ? (
-                    <img src={f.coverImage} alt={f.title} className="w-full h-full object-cover" />
+                    <img src={resolveServiceImage(f.title, f.coverImage)} alt={f.title} className="w-full h-full object-cover" />
                   ) : (
                     <div className={`w-full h-full bg-gradient-to-br ${levelGradients[f.level] || 'from-violet-500 to-purple-700'} flex items-center justify-center`}>
                       <GraduationCap className="h-14 w-14 text-white/20" />
@@ -1141,7 +1142,7 @@ function StudentDashboard({ loggedClient, myCourses, progressMap, favorites, onP
               >
                 <div className={`h-14 w-14 rounded-xl overflow-hidden shrink-0 bg-gradient-to-br ${levelGradients[f.level] || 'from-violet-500 to-purple-700'} flex items-center justify-center`}>
                   {f.coverImage
-                    ? <img src={f.coverImage} alt={f.title} className="w-full h-full object-cover" />
+                    ? <img src={resolveServiceImage(f.title, f.coverImage)} alt={f.title} className="w-full h-full object-cover" />
                     : <GraduationCap className="h-7 w-7 text-white/30" />}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -1178,7 +1179,7 @@ function StudentDashboard({ loggedClient, myCourses, progressMap, favorites, onP
               >
                 <div className="relative h-28 overflow-hidden">
                   {f.coverImage ? (
-                    <img src={f.coverImage} alt={f.title} className="w-full h-full object-cover" />
+                    <img src={resolveServiceImage(f.title, f.coverImage)} alt={f.title} className="w-full h-full object-cover" />
                   ) : (
                     <div className={`w-full h-full bg-gradient-to-br ${levelGradients[f.level] || 'from-violet-500 to-purple-700'} flex items-center justify-center`}>
                       <GraduationCap className="h-8 w-8 text-white/20" />
@@ -1277,7 +1278,7 @@ function FormationDetailPage({
       {/* Hero */}
       <div className="relative h-64 sm:h-80 bg-gray-900 overflow-hidden">
         {formation.coverImage ? (
-          <img src={formation.coverImage} alt={formation.title} className="w-full h-full object-cover opacity-60" />
+          <img src={resolveServiceImage(formation.title, formation.coverImage)} alt={formation.title} className="w-full h-full object-cover opacity-60" />
         ) : (
           <div className={`w-full h-full bg-gradient-to-br ${levelGradients[formation.level] || 'from-violet-600 to-purple-800'}`} />
         )}
@@ -1741,7 +1742,7 @@ function FeaturedCourseCard({ formation, owned, fav, disc, onOpen, onFav }: {
         {/* Left: cover thumbnail */}
         <div className="w-[92px] h-[92px] rounded-2xl overflow-hidden shrink-0 shadow-lg shadow-black/25 border-2 border-white/25">
           {formation.coverImage ? (
-            <img src={formation.coverImage} alt={formation.title} className="w-full h-full object-cover" />
+            <img src={resolveServiceImage(formation.title, formation.coverImage)} alt={formation.title} className="w-full h-full object-cover" />
           ) : (
             <div className="w-full h-full bg-white/20 flex items-center justify-center">
               <GraduationCap className="h-10 w-10 text-white/60" />
@@ -1818,7 +1819,7 @@ function CompactCourseCard({ formation, owned, fav, disc, onOpen, onFav }: {
       <div className="relative w-full aspect-[16/9] overflow-hidden">
         {formation.coverImage ? (
           <img
-            src={formation.coverImage}
+            src={resolveServiceImage(formation.title, formation.coverImage)}
             alt={formation.title}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
           />
@@ -1903,7 +1904,7 @@ function NewCourseGridCard({ formation, i, owned, onOpen }: {
       {/* Image area */}
       <div className="relative w-full aspect-[4/3] overflow-hidden">
         {formation.coverImage ? (
-          <img src={formation.coverImage} alt={formation.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+          <img src={resolveServiceImage(formation.title, formation.coverImage)} alt={formation.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
         ) : (
           <div className={`w-full h-full bg-gradient-to-br ${levelGradients[formation.level] || 'from-violet-500 to-indigo-700'} flex items-center justify-center`}>
             <GraduationCap className="h-10 w-10 text-white/20" />
@@ -1982,7 +1983,7 @@ function ContinueLearningMiniCard({ formation, pct, onResume, onDetails }: {
       <div className="flex gap-3 mb-3">
         <div className="w-[60px] h-[60px] rounded-xl overflow-hidden shrink-0">
           {formation.coverImage ? (
-            <img src={formation.coverImage} alt={formation.title} className="w-full h-full object-cover" />
+            <img src={resolveServiceImage(formation.title, formation.coverImage)} alt={formation.title} className="w-full h-full object-cover" />
           ) : (
             <div className={`w-full h-full bg-gradient-to-br ${levelGradients[formation.level] || 'from-violet-500 to-purple-700'} flex items-center justify-center`}>
               <GraduationCap className="h-6 w-6 text-white/30" />

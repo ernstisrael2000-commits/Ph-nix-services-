@@ -11,6 +11,7 @@ import { toast } from 'sonner';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
+import { resolveServiceImage } from '../lib/serviceImages';
 
 interface ServicesViewProps {
   loggedClient: Client | null;
@@ -352,10 +353,10 @@ export default function ServicesView({ loggedClient, onOpenWallet, onRequestAuth
                   <button onClick={() => openService(svc)} className="w-full text-left">
                     <div className="relative aspect-[4/3] overflow-hidden bg-gray-50 flex items-center justify-center">
                       <img
-                        src={svc.image}
+                        src={resolveServiceImage(svc.name, svc.image)}
                         alt={svc.name}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                        onError={e => { (e.target as HTMLImageElement).src = `https://picsum.photos/seed/${svc.id}/400/300`; }}
+                        onError={e => { (e.target as HTMLImageElement).src = resolveServiceImage(svc.name); }}
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
                       <div className="absolute bottom-2 left-2">
@@ -446,8 +447,8 @@ export default function ServicesView({ loggedClient, onOpenWallet, onRequestAuth
               {/* Header */}
               <div className="relative">
                 <div className="h-56 relative overflow-hidden">
-                  <img src={selected.image} alt={selected.name} className="w-full h-full object-cover"
-                    onError={e => { (e.target as HTMLImageElement).src = `https://picsum.photos/seed/${selected.id}/800/300`; }} />
+                  <img src={resolveServiceImage(selected.name, selected.image)} alt={selected.name} className="w-full h-full object-cover"
+                    onError={e => { (e.target as HTMLImageElement).src = resolveServiceImage(selected.name); }} />
                   <div className="absolute inset-0 bg-gradient-to-b from-black/30 to-black/70" />
                   <div className="absolute inset-0 p-4 flex items-end">
                     <div>

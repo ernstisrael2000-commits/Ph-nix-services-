@@ -27,6 +27,7 @@ import {
 import { useClientData, useClientTransactions, submitClientPurchase } from '../services/clientService';
 import { toast } from 'sonner';
 import { Client } from '../types';
+import { resolveServiceImage } from '../lib/serviceImages';
 
 const SLIDER_IMAGES = [
   'https://images.unsplash.com/photo-1639762681485-074b7f938ba0?q=80&w=2832&auto=format&fit=crop',
@@ -343,10 +344,10 @@ export default function HomeView({ onTrackingClick, onViewChange, loggedClient, 
                   >
                     <div className="relative aspect-[4/3] bg-gray-100 overflow-hidden">
                       <img
-                        src={item.image}
+                        src={resolveServiceImage(item.name, item.image)}
                         alt={item.name}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        onError={e => { (e.target as HTMLImageElement).src = 'https://picsum.photos/seed/rena/200/150'; }}
+                        onError={e => { (e.target as HTMLImageElement).src = resolveServiceImage(item.name); }}
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
                       {!loggedClient && (
@@ -631,7 +632,7 @@ function FeaturedFormations({ onGoToFormations }: { onGoToFormations: () => void
               <div className="relative overflow-hidden" style={{ aspectRatio: '16/9' }}>
                 {f.coverImage ? (
                   <img
-                    src={f.coverImage}
+                    src={resolveServiceImage(f.title, f.coverImage)}
                     alt={f.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }}

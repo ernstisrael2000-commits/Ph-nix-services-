@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#003087"/><stop offset="1" stop-color="#009cde"/></linearGradient></defs>
+<rect width="800" height="600" fill="url(#g)"/>
+<circle cx="680" cy="80" r="190" fill="#ffffff" opacity="0.14"/>
+<circle cx="90" cy="540" r="160" fill="#000000" opacity="0.12"/>
+<g transform="translate(400 235)"><text x="0" y="62" text-anchor="middle" font-family="Arial" font-size="190" font-weight="900" font-style="italic" fill="#ffffff">P</text></g>
+<text x="400" y="445" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="58" font-weight="900" fill="#ffffff">PayPal</text>
+<text x="400" y="500" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="600" fill="#ffffff" opacity="0.88">Création &amp; recharge de compte</text>
+<text x="400" y="558" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="800" letter-spacing="4" fill="#ffffff" opacity="0.75">PHÉNIX SERVICES</text>
+</svg>
