@@ -32,6 +32,31 @@ function parseFields(fields: Record<string, any>): Record<string, any> {
   return out;
 }
 
+
+// Extract the first balanced JSON object, tolerating surrounding quotes or
+// trailing characters accidentally pasted into the environment variable.
+function extractJsonObject(text: string): string {
+  const start = text.indexOf('{');
+  if (start === -1) return text;
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  for (let i = start; i < text.length; i++) {
+    const ch = text[i];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (ch === '\\') escaped = true;
+      else if (ch === '"') inString = false;
+    } else if (ch === '"') inString = true;
+    else if (ch === '{') depth++;
+    else if (ch === '}') {
+      depth--;
+      if (depth === 0) return text.slice(start, i + 1);
+    }
+  }
+  return text.slice(start);
+}
+
 async function getAccessToken(sa: any): Promise<string> {
   const now = Math.floor(Date.now() / 1000);
   const header = Buffer.from(JSON.stringify({ alg: 'RS256', typ: 'JWT' })).toString('base64url');
@@ -74,7 +99,7 @@ export default async function handler(req: any, res: any) {
       } catch {}
     }
     if (!raw.startsWith('{')) raw = '{' + raw;
-    const sa = JSON.parse(raw);
+    const sa = JSON.parse(extractJsonObject(raw));
     if (sa.private_key) {
       sa.private_key = sa.private_key.replace(/\\n/g, '\n');
     }

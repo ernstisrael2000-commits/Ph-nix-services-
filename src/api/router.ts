@@ -32,6 +32,31 @@ let adminDb: ReturnType<typeof getFirestore>;
 let _initError: string | null = null;
 let _initAttempted = false;
 
+
+// Extract the first balanced JSON object, tolerating surrounding quotes or
+// trailing characters accidentally pasted into the environment variable.
+function extractJsonObject(text: string): string {
+  const start = text.indexOf('{');
+  if (start === -1) return text;
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  for (let i = start; i < text.length; i++) {
+    const ch = text[i];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (ch === '\\') escaped = true;
+      else if (ch === '"') inString = false;
+    } else if (ch === '"') inString = true;
+    else if (ch === '{') depth++;
+    else if (ch === '}') {
+      depth--;
+      if (depth === 0) return text.slice(start, i + 1);
+    }
+  }
+  return text.slice(start);
+}
+
 function parseServiceAccount(raw: string): any {
   let json = raw.trim();
   // Support base64-encoded JSON (common workaround)
@@ -43,7 +68,7 @@ function parseServiceAccount(raw: string): any {
   }
   // Re-check after potential base64 decode
   if (!json.startsWith('{')) json = '{' + json;
-  const sa = JSON.parse(json);
+  const sa = JSON.parse(extractJsonObject(json));
   if (sa.private_key) {
     // Handle both single-escaped (\n) and double-escaped (\\n) newlines
     sa.private_key = sa.private_key.replace(/\\n/g, '\n');
